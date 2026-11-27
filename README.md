@@ -10,7 +10,7 @@ Adds Simplified Chinese, Traditional Chinese, and English, with language control
 
 Adds bookmark and engine editing, deletion undo, and full configuration backups. Fixes IME, shortcuts, overlay dismissal, storage failures, wallpaper loading, and focus artifacts, with a refined settings scrollbar.
 
-[v1.1 更新报告 / Release notes](docs/releases/v1.1.md) · [GitHub Releases](https://github.com/Oicooo/DS-StartPage-X/releases)
+[使用帮助 / User guide（中文）](docs/HELP.zh-CN.md) · [v1.1 更新报告 / Release notes](docs/releases/v1.1.md) · [GitHub Releases](https://github.com/Oicooo/DS-StartPage-X/releases)
 
 配置备份包含设置、书签、搜索引擎和壁纸。导入前校验并预览，保存失败时尝试回滚；旧 v1.1 备份缺少新增字段时自动使用默认值。v1.0 HTML 仍保留。
 
