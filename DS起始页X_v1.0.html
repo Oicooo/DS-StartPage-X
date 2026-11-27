@@ -1,0 +1,3179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ᯠ  _   ̫  _ ̥ ᯄ ੭</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700&family=Righteous&family=Bebas+Neue&family=Roboto+Mono:wght@300;400;500&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg: rgba(28, 30, 38, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+            --text-primary: #f0f0f5;
+            --text-secondary: rgba(240, 240, 245, 0.75);
+            --accent: rgba(255, 255, 255, 0.9);
+            --search-width: 620px;
+            --search-height: 58px;
+            --search-radius: 22px;
+            --vignette-opacity: 0.25;
+            --breathe-duration: 3s;
+            --breathe-amplitude: 6px;
+            --font-clock-current: 'Quicksand';
+            --transition-smooth: 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            --glow-x: 50%;
+            --glow-y: 50%;
+            --bookmark-glow-x: 50%;
+            --bookmark-glow-y: 50%;
+            --bg-scale: 1.0;
+
+            --cursor-color: #ffffff;
+            --cursor-opacity: 0.9;
+            --cursor-breath-duration: 2.5s;
+            --cursor-glow: 0.6;
+            --cursor-size: 18px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            height: 100vh; width: 100vw; overflow: hidden; background: #1a1c22;
+            user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+        .background {
+            position: fixed; inset: -20px; background-size: cover; background-position: center;
+            background-repeat: no-repeat; transition: filter 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 0;
+            transform: scale(var(--bg-scale));
+            will-change: transform, filter;
+        }
+        .background.zoom-in { --bg-scale: 1.06; }
+        .background.blurred { filter: blur(7px) brightness(0.85); }
+        .vignette-overlay {
+            position: fixed; inset: 0;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,var(--vignette-opacity)) 100%);
+            pointer-events: none; z-index: 1; transition: background 0.5s ease;
+        }
+        .background-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0); transition: background 0.5s ease;
+            z-index: 1; pointer-events: none;
+        }
+        .background-overlay.dimmed { background: rgba(0,0,0,0.45); }
+        .main-container { position: relative; height: 100vh; width: 100vw; z-index: 10; }
+
+        .clock-wrapper {
+            position: absolute; bottom: calc(50% + 110px); left: 0; right: 0; margin: 0 auto;
+            width: max-content;
+            text-align: center; cursor: pointer;
+            background: transparent; border: none; outline: none; -webkit-tap-highlight-color: transparent;
+            padding: 8px 20px; border-radius: 16px; z-index: 5;
+            animation: breathe-clock var(--breathe-duration) ease-in-out infinite;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            isolation: isolate;
+        }
+        .clock-wrapper:hover { animation-play-state: paused; transform: scale(1.04); }
+        .clock-wrapper:active { transform: scale(0.96); }
+        .clock-wrapper.clock-enlarged .clock {
+            transform: scale(1.1);
+            filter: brightness(1.6);
+        }
+        .clock {
+            font-family: var(--font-clock-current), 'Varela Round', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: clamp(3rem, 7vw, 5rem); font-weight: 300;
+            letter-spacing: 0.04em; color: var(--text-primary);
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.6), 0 0 40px rgba(0,0,0,0.4);
+            line-height: 1; font-variant-numeric: tabular-nums;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+        .date {
+            font-family: var(--font-clock-current), 'Varela Round', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: clamp(0.9rem, 1.6vw, 1.15rem); color: var(--text-secondary);
+            letter-spacing: 0.08em; margin-top: 8px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.6), 0 0 10px rgba(0,0,0,0.4);
+            font-weight: 300;
+        }
+        .date.hidden-date { display: none; }
+        @keyframes breathe-clock {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(calc(-1 * var(--breathe-amplitude))); }
+        }
+
+        .bookmarks-panel {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 16px;
+            max-width: min(680px, 92vw); padding: 16px 20px;
+            background: var(--glass-bg); backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1px solid var(--glass-border); border-radius: 20px; box-shadow: var(--glass-shadow);
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease, transform 0.4s ease; z-index: 30;
+            isolation: isolate;
+        }
+        .bookmarks-panel.active { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+        .bookmarks-panel.dragging-bm .bookmark-item { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .bookmarks-panel::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: inherit;
+            background: radial-gradient(
+                circle at var(--bookmark-glow-x) var(--bookmark-glow-y),
+                rgba(255, 255, 255, 0.35) 0%,
+                rgba(255, 255, 255, 0.12) 30%,
+                rgba(255, 255, 255, 0.04) 50%,
+                transparent 70%
+            );
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .bookmarks-panel:hover::before { opacity: 1; }
+        .bookmark-item {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            background: transparent; border: none; cursor: pointer; text-decoration: none;
+            transition: transform 0.25s ease;
+            -webkit-tap-highlight-color: transparent; flex-shrink: 0;
+            touch-action: manipulation;
+        }
+        .bookmark-item:hover { transform: translateY(-4px); }
+        .bookmark-item.drag-source { visibility: hidden; }
+        .bookmark-icon {
+            width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center;
+            transition: all 0.25s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            font-size: 1.4rem; font-weight: 600; color: rgba(255,255,255,0.9);
+            font-family: var(--font-clock-current), 'Quicksand', sans-serif;
+            overflow: hidden;
+        }
+        .bookmark-item:hover .bookmark-icon { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.3); }
+        .bookmark-icon img { width: 26px; height: 26px; border-radius: 6px; object-fit: contain; pointer-events: none; }
+        .bookmark-icon .fallback-letter {
+            font-size: 1.2rem; font-weight: 600; color: rgba(255,255,255,0.9);
+            pointer-events: none; display: none;
+        }
+        .bookmark-name {
+            font-size: 0.7rem; color: rgba(255,255,255,0.85); text-align: center; max-width: 72px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+        }
+
+        .bookmark-drag-clone {
+            position: fixed;
+            z-index: 9998;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            filter: drop-shadow(0 10px 24px rgba(0,0,0,0.55));
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+        }
+        .bookmark-drag-clone .bookmark-icon {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+            transform: scale(1);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bookmark-drag-clone .bookmark-name { color: white; }
+
+        .search-box {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            display: flex; align-items: center; width: var(--search-width); height: var(--search-height);
+            max-width: 92vw; background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+            border: 1.5px solid var(--glass-border); border-radius: var(--search-radius);
+            box-shadow: var(--glass-shadow); padding: 0 6px 0 8px;
+            transition: transform var(--transition-smooth), box-shadow 0.5s ease, border-color 0.5s ease, background 0.5s ease,
+                        width 0.4s cubic-bezier(0.22, 1, 0.36, 1), height 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.3s ease;
+            z-index: 15;
+            animation: breathe-search var(--breathe-duration) ease-in-out infinite;
+            isolation: isolate;
+        }
+        .search-box::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: inherit;
+            background: radial-gradient(
+                circle at var(--glow-x) var(--glow-y),
+                rgba(255, 255, 255, 0.45) 0%,
+                rgba(255, 255, 255, 0.15) 35%,
+                rgba(255, 255, 255, 0.05) 55%,
+                transparent 75%
+            );
+            pointer-events: none;
+            z-index: -2;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .search-box:hover::before { opacity: 1; }
+        .search-box:hover:not(:focus-within):not(.lifted) {
+            animation-play-state: paused;
+            width: calc(var(--search-width) * 1.04);
+            height: calc(var(--search-height) * 1.04);
+        }
+        .search-box:focus-within, .search-box.lifted {
+            animation: none;
+            width: calc(var(--search-width) * 1.30);
+            height: calc(var(--search-height) * 1.07);
+            box-shadow: 0 14px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.35);
+            background: rgba(28,30,38,0.55);
+        }
+        @keyframes breathe-search {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+            50% { transform: translate(-50%, -50%) translateY(calc(-1 * var(--breathe-amplitude))); }
+        }
+
+        .search-placeholder {
+            position: absolute;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            display: flex; gap: 4px;
+            font-size: 1.05rem; letter-spacing: 0.15em;
+            color: rgba(255,255,255,0.7);
+            z-index: 5;
+            transition: gap 0.4s cubic-bezier(0.22,1,0.36,1),
+                        opacity 0.4s cubic-bezier(0.22,1,0.36,1),
+                        filter 0.4s cubic-bezier(0.22,1,0.36,1);
+            white-space: nowrap;
+        }
+        .search-placeholder span { display: inline-block; transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); }
+        .search-box.input-focused .search-placeholder {
+            gap: 14px; opacity: 0.2; filter: brightness(0.5);
+        }
+        .search-placeholder.hidden { opacity: 0 !important; pointer-events: none; }
+
+        .engine-btn, .search-btn, .settings-btn { opacity: 0; pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease, background 0.3s ease; }
+        body.search-focused .engine-btn, body.search-focused .search-btn, body.search-focused .settings-btn { opacity: 1; pointer-events: auto; }
+
+        .engine-btn {
+            width: 44px; height: calc(var(--search-height) - 14px); min-height: 36px;
+            border-radius: calc(var(--search-radius) * 0.6); border: none;
+            background: rgba(255,255,255,0.1); color: var(--accent); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent; font-family: inherit; position: relative;
+        }
+        .engine-btn:hover { background: rgba(255,255,255,0.22); }
+        .engine-btn img { width: 24px; height: 24px; border-radius: 6px; object-fit: contain; pointer-events: none; transform-origin: center; }
+        .engine-dropdown {
+            position: absolute; top: calc(100% + 10px); left: 0;
+            background: var(--glass-bg); backdrop-filter: blur(22px) saturate(1.5);
+            -webkit-backdrop-filter: blur(22px) saturate(1.5);
+            border: 1px solid var(--glass-border); border-radius: 16px; box-shadow: var(--glass-shadow);
+            padding: 8px; display: none; flex-direction: column; gap: 6px; z-index: 100;
+            min-width: 160px; opacity: 0; transform: translateY(-10px) scale(0.95);
+            transition: all 0.3s ease; pointer-events: none;
+        }
+        .engine-dropdown.active { display: flex; opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+        .engine-option {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none;
+            background: rgba(255,255,255,0.06); color: var(--text-primary); border-radius: 10px;
+            cursor: pointer; font-size: 0.9rem; font-family: inherit; transition: all 0.25s ease;
+            text-align: left;
+        }
+        .engine-option:hover { background: rgba(255,255,255,0.2); }
+        .engine-option img { width: 20px; height: 20px; border-radius: 4px; object-fit: contain; }
+        .engine-option .check-mark { color: #4caf50; font-weight: bold; opacity: 0; }
+        .engine-option.selected .check-mark { opacity: 1; }
+
+        @keyframes engine-spin {
+            0% { transform: rotate(0deg) scale(1); opacity: 1; }
+            50% { transform: rotate(180deg) scale(0.5); opacity: 0.4; }
+            100% { transform: rotate(360deg) scale(1); opacity: 1; }
+        }
+
+        .search-input {
+            flex: 1; height: 100%; border: none; background: transparent; color: var(--text-primary);
+            font-size: 1.05rem; padding: 0 14px; outline: none; letter-spacing: 0.03em;
+            font-family: inherit; min-width: 0; text-align: center;
+        }
+        .search-input::placeholder { color: transparent; }
+
+        .search-btn {
+            width: 44px; height: calc(var(--search-height) - 14px); min-height: 36px;
+            border-radius: calc(var(--search-radius) * 0.6); border: none;
+            background: rgba(255,255,255,0.15); color: var(--accent); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .search-btn:hover { background: rgba(255,255,255,0.28); }
+        .search-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        .settings-btn {
+            position: fixed; bottom: 28px; right: 28px; width: 48px; height: 48px; border-radius: 50%;
+            background: rgba(255,255,255,0.12); backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4); border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25); color: var(--text-primary); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; z-index: 50;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .settings-btn:hover { background: rgba(255,255,255,0.22); transform: scale(1.05); }
+        .settings-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+        .settings-panel {
+            position: fixed; bottom: 90px; right: 28px; width: 320px; max-height: 75vh; overflow-y: auto;
+            padding: 20px; background: var(--glass-bg); backdrop-filter: blur(22px) saturate(1.5);
+            -webkit-backdrop-filter: blur(22px) saturate(1.5); border: 1px solid var(--glass-border);
+            border-radius: 20px; box-shadow: var(--glass-shadow); opacity: 0; pointer-events: none;
+            transform: translateY(12px) scale(0.95); transition: all 0.3s ease; z-index: 49; color: var(--text-primary);
+        }
+        .settings-panel.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+        .settings-section { margin-bottom: 20px; }
+        .settings-section:last-child { margin-bottom: 0; }
+        .settings-title {
+            font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.5); margin-bottom: 14px; font-weight: 600;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .setting-item { margin-bottom: 16px; }
+        .setting-item:last-child { margin-bottom: 0; }
+        .setting-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .setting-label {
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            font-weight: 400;
+        }
+        .range-value {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+            background: rgba(255,255,255,0.08);
+            padding: 2px 8px;
+            border-radius: 6px;
+            min-width: 44px;
+            text-align: center;
+        }
+        .range-slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255,255,255,0.12);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .range-slider:hover { background: rgba(255,255,255,0.18); }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4caf50;
+            cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.9);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #5cbf60;
+        }
+        .range-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #4caf50;
+            cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.9);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .toggle-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .toggle-switch { position: relative; width: 40px; height: 22px; cursor: pointer; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; inset: 0; background: rgba(255,255,255,0.2); border-radius: 20px; transition: background 0.3s ease; }
+        .toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 2px; bottom: 2px; background: white; border-radius: 50%; transition: transform 0.3s ease; }
+        .toggle-switch input:checked + .toggle-slider { background: #4caf50; }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+        .font-change-btn {
+            padding: 5px 14px;
+            border: none;
+            background: rgba(76, 175, 80, 0.2);
+            color: #a5d6a7;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            letter-spacing: 0.02em;
+        }
+        .font-change-btn:hover { background: rgba(76, 175, 80, 0.35); color: white; }
+        .font-change-btn.open { background: rgba(76, 175, 80, 0.5); color: white; }
+
+        .font-options {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .font-options.open { display: grid; }
+        .font-option {
+            padding: 9px 8px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.04);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .font-option:hover { background: rgba(255,255,255,0.14); }
+        .font-option.selected { border-color: #4caf50; background: rgba(76,175,80,0.22); }
+
+        .custom-cursor-options {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .cursor-color-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 6px;
+        }
+        .color-swatch {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.15);
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 0;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .color-swatch:hover { transform: scale(1.15); border-color: rgba(255,255,255,0.5); }
+        .color-swatch.selected {
+            border-color: #4caf50;
+            box-shadow: 0 0 0 2px rgba(76,175,80,0.4);
+        }
+        .invert-swatch {
+            background: linear-gradient(135deg, #fff 50%, #000 50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #888;
+            font-weight: 700;
+            overflow: hidden;
+        }
+        .color-custom {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.15);
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            background: conic-gradient(#ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+        .color-custom:hover { transform: scale(1.15); border-color: rgba(255,255,255,0.5); }
+        .color-custom input {
+            opacity: 0;
+            position: absolute;
+            inset: 0;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+        }
+
+        .settings-btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+        .settings-btn-group button {
+            flex: 1; min-width: 70px; padding: 9px 12px; border: none; background: rgba(255,255,255,0.08);
+            color: var(--text-primary); border-radius: 10px; cursor: pointer; font-size: 0.82rem; font-family: inherit;
+            transition: all 0.25s ease; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .settings-btn-group button:hover { background: rgba(255,255,255,0.2); }
+
+        .bookmark-edit-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; margin-bottom: 10px; padding-right: 4px; }
+        .bookmark-edit-item {
+            display: flex; align-items: center; gap: 6px; padding: 8px 8px;
+            background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 0.85rem;
+            transition: background 0.2s ease, opacity 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .bookmark-edit-item:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.08); }
+        .bookmark-edit-item.dragging { opacity: 0.55; background: rgba(76,175,80,0.18); border-color: rgba(76,175,80,0.4); }
+        .drag-handle {
+            cursor: grab;
+            color: rgba(255,255,255,0.35);
+            padding: 2px 4px;
+            margin-left: -4px;
+            border-radius: 4px;
+            font-size: 1rem;
+            line-height: 1;
+            letter-spacing: -2px;
+            user-select: none;
+            flex-shrink: 0;
+            touch-action: none;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+        .drag-handle:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.1); }
+        .drag-handle:active { cursor: grabbing; }
+
+        .bm-edit-icon {
+            width: 26px; height: 26px; border-radius: 7px; background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; font-size: 0.95rem; line-height: 1; overflow: hidden;
+        }
+        .bm-edit-icon img { width: 18px; height: 18px; object-fit: contain; border-radius: 4px; }
+        .bm-edit-icon .letter-fallback { font-weight: 600; color: rgba(255,255,255,0.9); font-size: 0.85rem; }
+        .bm-edit-icon.letter-mode { font-weight: 700; font-size: 0.95rem; color: white; background: rgba(76, 175, 80, 0.25); }
+        .bm-edit-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .bm-icon-btn {
+            background: none; border: none; color: rgba(255,255,255,0.5); cursor: pointer;
+            font-size: 0.72rem; padding: 3px 7px; border-radius: 6px; flex-shrink: 0;
+            transition: color 0.2s ease, background 0.2s ease; font-family: inherit; white-space: nowrap;
+        }
+        .bm-icon-btn:hover { color: #64b5f6; background: rgba(100, 181, 246, 0.15); }
+        .bm-delete-btn {
+            background: none; border: none; color: rgba(255,255,255,0.5);
+            cursor: pointer; font-size: 0.95rem; padding: 2px 6px;
+            border-radius: 6px; flex-shrink: 0; transition: color 0.2s ease, background 0.2s ease;
+            line-height: 1;
+        }
+        .bm-delete-btn:hover { color: #ff6b6b; background: rgba(255,107,107,0.15); }
+        .add-bookmark-form { display: flex; gap: 6px; }
+        .add-bookmark-form input { flex: 1; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); border-radius: 8px; color: var(--text-primary); font-size: 0.8rem; outline: none; min-width: 0; }
+        .add-bookmark-form input:focus { border-color: rgba(255,255,255,0.4); }
+        .add-bookmark-form button { padding: 8px 14px; border: none; background: rgba(255,255,255,0.15); color: white; border-radius: 8px; cursor: pointer; font-size: 0.8rem; transition: background 0.2s ease; }
+        .add-bookmark-form button:hover { background: rgba(255,255,255,0.28); }
+
+        .icon-picker-popup {
+            position: fixed;
+            background: rgba(35, 38, 48, 0.97);
+            backdrop-filter: blur(22px) saturate(1.5);
+            -webkit-backdrop-filter: blur(22px) saturate(1.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            box-shadow: 0 16px 56px rgba(0,0,0,0.6);
+            padding: 14px;
+            z-index: 200;
+            width: 332px;
+            max-height: 460px;
+            overflow-y: auto;
+            display: none;
+            opacity: 0;
+            transform: translateY(-8px) scale(0.96);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .icon-picker-popup.active { display: block; opacity: 1; transform: translateY(0) scale(1); }
+        .icon-picker-section { margin-bottom: 14px; }
+        .icon-picker-section:last-child { margin-bottom: 0; }
+        .icon-picker-label {
+            font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.12em;
+            color: rgba(255,255,255,0.5); margin-bottom: 8px; font-weight: 600;
+        }
+        .icon-picker-default {
+            width: 100%; padding: 9px 12px; border: 1px solid transparent;
+            background: rgba(76, 175, 80, 0.15); color: white; border-radius: 8px;
+            cursor: pointer; font-size: 0.82rem; font-family: inherit;
+            display: flex; align-items: center; gap: 8px;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        .icon-picker-default:hover { background: rgba(76, 175, 80, 0.3); }
+        .icon-picker-default.selected { background: rgba(76, 175, 80, 0.4); border-color: #4caf50; }
+        .icon-picker-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+        .icon-picker-grid button {
+            aspect-ratio: 1; border: 1px solid transparent; background: rgba(255,255,255,0.06);
+            border-radius: 7px; cursor: pointer; font-size: 0.95rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.15s ease; padding: 0; line-height: 1; overflow: hidden;
+        }
+        .icon-picker-grid button:hover { background: rgba(255,255,255,0.2); transform: scale(1.08); }
+        .icon-picker-grid button.selected { background: rgba(76,175,80,0.35); border-color: #4caf50; }
+        .icon-picker-grid button img { width: 20px; height: 20px; object-fit: contain; }
+        .icon-picker-grid.letter-grid button { font-weight: 700; font-size: 0.95rem; }
+        .icon-picker-close {
+            position: absolute; top: 8px; right: 8px; width: 22px; height: 22px;
+            border: none; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7);
+            border-radius: 50%; cursor: pointer; font-size: 0.75rem; line-height: 1;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.15s ease;
+        }
+        .icon-picker-close:hover { background: rgba(255,255,255,0.25); color: white; }
+
+        .file-input-hidden { display: none; }
+        .search-status {
+            position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+            font-size: 0.8rem; color: rgba(255,255,255,0.7); background: rgba(0,0,0,0.5); padding: 8px 18px;
+            border-radius: 20px; opacity: 0; transition: all 0.3s ease; z-index: 60; pointer-events: none;
+        }
+        .search-status.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        body.custom-cursor-active,
+        body.custom-cursor-active * { cursor: none !important; }
+
+        .custom-cursor-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 99999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            will-change: contents;
+        }
+        .custom-cursor-canvas.visible { opacity: 1; }
+        .custom-cursor-canvas.invert-mode { mix-blend-mode: difference; }
+
+        @media (max-width: 640px) {
+            .clock-wrapper { bottom: calc(50% + 95px); }
+            .clock { font-size: clamp(2.2rem, 8vw, 3.2rem); }
+            .date { font-size: 0.85rem; }
+            .bookmarks-panel { bottom: 20px; gap: 10px; padding: 12px; }
+            .bookmark-icon { width: 42px; height: 42px; border-radius: 12px; }
+            .bookmark-icon img { width: 22px; height: 22px; }
+            .bookmark-name { font-size: 0.6rem; }
+            .settings-btn { bottom: 18px; right: 18px; width: 42px; height: 42px; }
+            .settings-panel { bottom: 70px; right: 18px; width: 280px; padding: 16px; }
+            .search-box { width: 90vw; }
+            .icon-picker-popup { width: 290px; }
+            .icon-picker-grid { grid-template-columns: repeat(7, 1fr); }
+        }
+
+        /* ============ 液态玻璃预设 ============ */
+        .lg-svg-defs {
+            position: fixed; left: 0; top: 0; width: 0; height: 0;
+            overflow: hidden; pointer-events: none;
+        }
+
+        .search-box.preset-liquid {
+            /* 宽高只布局一次，尺寸变化由独立 scale 动画承接。 */
+            transition-property: box-shadow, border-color, background, border-radius;
+            background: rgba(255, 255, 255, var(--lg-tint, 0.12));
+            border-color: rgba(255, 255, 255, calc(var(--lg-tint, 0.12) * 1.4 + 0.2));
+            backdrop-filter: var(--lg-refraction, ) blur(var(--lg-blur, 0.25px)) contrast(var(--lg-contrast, 1.2)) brightness(var(--lg-brightness, 1.05)) saturate(var(--lg-saturate, 1.1));
+            -webkit-backdrop-filter: var(--lg-refraction, ) blur(var(--lg-blur, 0.25px)) contrast(var(--lg-contrast, 1.2)) brightness(var(--lg-brightness, 1.05)) saturate(var(--lg-saturate, 1.1));
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2),
+                        0 14px 40px rgba(0, 0, 0, 0.22),
+                        0 1px 0 rgba(255, 255, 255, calc(var(--lg-rim, 0.4) * 0.45)),
+                        inset 0 1px 0 rgba(255, 255, 255, var(--lg-rim, 0.4)),
+                        inset 0 -1px 0 rgba(255, 255, 255, calc(var(--lg-rim, 0.4) * 0.4)),
+                        inset 0 -14px 28px rgba(0, 0, 0, calc(var(--lg-depth, 0.5) * 0.22));
+        }
+        .search-box.preset-liquid::after {
+            content: ''; position: absolute; inset: 0; border-radius: inherit;
+            pointer-events: none; z-index: 1;
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, calc(var(--lg-rim, 0.4) * 0.42)) 0%,
+                rgba(255, 255, 255, 0.05) 34%,
+                rgba(255, 255, 255, 0) 62%,
+                rgba(0, 0, 0, calc(var(--lg-depth, 0.5) * 0.10)) 100%);
+        }
+        .search-box.preset-liquid.lg-gpu {
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+        .search-box.lg-gpu::before { z-index: 0; }
+        .lg-refraction-canvas {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            border-radius: inherit; pointer-events: none; z-index: -1;
+        }
+        .search-box.preset-liquid:focus-within,
+        .search-box.preset-liquid.lifted {
+            background: rgba(255, 255, 255, calc(var(--lg-tint, 0.12) * 1.5 + 0.03));
+            border-color: rgba(255, 255, 255, 0.46);
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.3),
+                        0 26px 64px rgba(0, 0, 0, 0.24),
+                        0 1px 0 rgba(255, 255, 255, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, calc(var(--lg-rim, 0.4) + 0.25)),
+                        inset 0 -14px 30px rgba(0, 0, 0, calc(var(--lg-depth, 0.5) * 0.16));
+        }
+        .search-box.preset-liquid .search-input,
+        .search-box.preset-liquid .search-placeholder {
+            color: #fff;
+            mix-blend-mode: difference;
+            text-shadow: none;
+        }
+        /* 字母散开也使用位移，避免 gap 动画持续触发布局。 */
+        .search-box.preset-liquid .search-placeholder,
+        .search-box.preset-liquid.input-focused .search-placeholder {
+            gap: 4px;
+            transition-property: opacity, filter;
+        }
+        .preset-liquid .search-placeholder span:nth-child(1) { --lg-letter-shift: -25px; }
+        .preset-liquid .search-placeholder span:nth-child(2) { --lg-letter-shift: -15px; }
+        .preset-liquid .search-placeholder span:nth-child(3) { --lg-letter-shift: -5px; }
+        .preset-liquid .search-placeholder span:nth-child(4) { --lg-letter-shift: 5px; }
+        .preset-liquid .search-placeholder span:nth-child(5) { --lg-letter-shift: 15px; }
+        .preset-liquid .search-placeholder span:nth-child(6) { --lg-letter-shift: 25px; }
+        .preset-liquid.input-focused .search-placeholder span {
+            transform: translateX(var(--lg-letter-shift));
+        }
+        .search-box.preset-liquid .engine-btn,
+        .search-box.preset-liquid .search-btn {
+            background: rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+        }
+        .search-box.preset-liquid .engine-btn:hover,
+        .search-box.preset-liquid .search-btn:hover { background: rgba(255, 255, 255, 0.26); }
+        .search-box.lg-pressing {
+            animation: none !important;
+            transition: box-shadow 0.5s ease, border-color 0.5s ease, background 0.5s ease,
+                        border-radius 0.3s ease;
+            will-change: transform;
+        }
+        /* 液态玻璃下保留背景细节，折射才看得见 */
+        /* 聚焦时一次应用全屏模糊，缩放和遮罩仍然平滑过渡。 */
+        body.lg-preset .background { transition-property: transform; }
+        body.lg-preset .background.blurred { filter: blur(2.5px) brightness(0.86); }
+        body.lg-preset .background-overlay.dimmed { background: rgba(0, 0, 0, 0.26); }
+
+        .preset-switch {
+            display: flex; gap: 6px; padding: 4px;
+            background: rgba(0, 0, 0, 0.28); border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .preset-option {
+            flex: 1; padding: 9px 6px; border: none; border-radius: 9px;
+            background: transparent; color: rgba(255, 255, 255, 0.65);
+            font-family: inherit; font-size: 0.82rem; cursor: pointer;
+            transition: all 0.25s ease; display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .preset-option:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+        .preset-option.selected {
+            background: rgba(255, 255, 255, 0.16); color: #fff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .liquid-options { margin-top: 14px; }
+        .liquid-options.hidden { display: none; }
+        .lg-group {
+            border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px;
+            background: rgba(0, 0, 0, 0.16); margin-bottom: 8px; overflow: hidden;
+        }
+        .lg-group-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 12px; font-size: 0.82rem; color: rgba(255, 255, 255, 0.82);
+            cursor: pointer; user-select: none; letter-spacing: 0.02em;
+        }
+        .lg-group-head:hover { background: rgba(255, 255, 255, 0.05); }
+        .lg-group-head::after {
+            content: '▾'; font-size: 0.66rem; color: rgba(255, 255, 255, 0.4);
+            transition: transform 0.25s ease; transform: rotate(0deg);
+        }
+        .lg-group.collapsed .lg-group-head::after { transform: rotate(-90deg); }
+        .lg-group-body { padding: 4px 12px 2px; }
+        .lg-group.collapsed .lg-group-body { display: none; }
+        .lg-group-body .setting-item:last-child { margin-bottom: 14px; }
+
+        .lg-reset {
+            width: 100%; margin-top: 4px; padding: 9px 12px; border: 1px dashed rgba(255, 255, 255, 0.16);
+            background: transparent; color: rgba(255, 255, 255, 0.6); border-radius: 10px;
+            font-family: inherit; font-size: 0.78rem; cursor: pointer; transition: all 0.2s ease;
+        }
+        .lg-reset:hover { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+
+        .lg-light {
+            position: fixed; width: 320px; height: 320px; margin-left: -160px; margin-top: -160px;
+            pointer-events: none; z-index: 12; opacity: 0; mix-blend-mode: screen;
+            transform-origin: center center;
+        }
+        .lg-light.play { animation: lgLightFade var(--lg-life, 1400ms) linear forwards; }
+        @keyframes lgLightFade {
+            0% { opacity: 0; }
+            8% { opacity: 1; }
+            24% { opacity: 0.92; }
+            100% { opacity: 0; }
+        }
+        .lg-light-core {
+            position: absolute; inset: 0; border-radius: 50%;
+            background: radial-gradient(circle,
+                rgba(255, 255, 255, calc(0.85 * var(--lg-light-a, 1))) 0%,
+                rgba(255, 255, 255, calc(0.30 * var(--lg-light-a, 1))) 24%,
+                rgba(255, 255, 255, calc(0.07 * var(--lg-light-a, 1))) 46%,
+                transparent 70%);
+            transform: scale(0.35);
+        }
+        .lg-light.play .lg-light-core { animation: lgCoreExpand var(--lg-life, 1400ms) cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes lgCoreExpand {
+            0% { transform: scale(0.32); opacity: 1; }
+            45% { transform: scale(0.92); opacity: 0.85; }
+            100% { transform: scale(1.18); opacity: 0; }
+        }
+        .lg-light-rays {
+            position: absolute; inset: 0; border-radius: 50%;
+            background: conic-gradient(from 0deg,
+                transparent 0deg, rgba(255, 255, 255, calc(0.16 * var(--lg-light-a, 1))) 10deg, transparent 24deg,
+                transparent 58deg, rgba(255, 255, 255, calc(0.11 * var(--lg-light-a, 1))) 72deg, transparent 88deg,
+                transparent 138deg, rgba(255, 255, 255, calc(0.18 * var(--lg-light-a, 1))) 150deg, transparent 168deg,
+                transparent 214deg, rgba(255, 255, 255, calc(0.10 * var(--lg-light-a, 1))) 228deg, transparent 244deg,
+                transparent 296deg, rgba(255, 255, 255, calc(0.14 * var(--lg-light-a, 1))) 310deg, transparent 328deg);
+            -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0.5) 32%, transparent 64%);
+            mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0.5) 32%, transparent 64%);
+            animation: lgRaySpin 6s linear infinite;
+        }
+        @keyframes lgRaySpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+    <div class="vignette-overlay" id="vignetteOverlay"></div>
+    <div class="background-overlay" id="bgOverlay"></div>
+
+    <!-- 液态玻璃折射滤镜（尺寸过渡期间自动拉伸，稳定后复用或生成贴图） -->
+    <svg class="lg-svg-defs" id="lgFilterSvg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+            <filter id="lgFilter" filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse"
+                    x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+                <feImage id="lgMapImage" preserveAspectRatio="none" result="lgMap"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <div class="main-container" id="mainContainer">
+        <button class="clock-wrapper" id="clockWrapper" aria-label="时钟">
+            <div class="clock" id="clockDisplay">00:00</div>
+            <div class="date hidden-date" id="dateDisplay">----年--月--日 星期-</div>
+        </button>
+
+        <div class="bookmarks-panel" id="bookmarksPanel"></div>
+
+        <div class="search-box" id="searchBox">
+            <button class="engine-btn" id="engineBtn" title="切换搜索引擎（可滚轮）">
+                <img id="engineIcon" src="" alt="引擎图标">
+            </button>
+            <div class="engine-dropdown" id="engineDropdown"></div>
+            <div class="search-placeholder" id="searchPlaceholder">
+                <span>S</span><span>E</span><span>A</span><span>R</span><span>C</span><span>H</span>
+            </div>
+            <input type="text" class="search-input" id="searchInput" placeholder="" autocomplete="off" spellcheck="false">
+            <button class="search-btn" id="searchBtn" title="搜索">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+            </button>
+        </div>
+    </div>
+
+    <button class="settings-btn" id="settingsBtn" title="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
+
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-section">
+            <div class="settings-title">预设</div>
+            <div class="preset-switch" id="presetSwitch">
+                <button class="preset-option" type="button" data-preset="classic">经典</button>
+                <button class="preset-option" type="button" data-preset="liquid">液态玻璃</button>
+            </div>
+            <div class="liquid-options hidden" id="liquidGlassOptions"></div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-title">显示选项</div>
+            <div class="setting-item toggle-item">
+                <span class="setting-label">显示秒数</span>
+                <label class="toggle-switch"><input type="checkbox" id="showSecondsToggle"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-item toggle-item">
+                <span class="setting-label">显示日期和星期</span>
+                <label class="toggle-switch"><input type="checkbox" id="showDateToggle"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-item">
+                <div class="setting-header">
+                    <span class="setting-label">时钟字体</span>
+                    <button class="font-change-btn" id="clockFontBtn">更换</button>
+                </div>
+                <div class="font-options" id="fontOptions">
+                    <button class="font-option" data-font="Quicksand">Quicksand</button>
+                    <button class="font-option" data-font="Orbitron">Orbitron</button>
+                    <button class="font-option" data-font="Righteous">Righteous</button>
+                    <button class="font-option" data-font="Bebas Neue">Bebas Neue</button>
+                    <button class="font-option" data-font="Roboto Mono">Roboto Mono</button>
+                    <button class="font-option" data-font="Playfair Display">Playfair</button>
+                </div>
+            </div>
+            <div class="setting-item">
+                <div class="setting-header">
+                    <span class="setting-label">暗角强度</span>
+                    <span class="range-value" id="vignetteValue">25%</span>
+                </div>
+                <input type="range" class="range-slider" id="vignetteRange" min="0" max="100" value="25">
+            </div>
+            <div class="setting-item">
+                <div class="setting-header">
+                    <span class="setting-label">搜索框大小</span>
+                    <span class="range-value" id="searchWidthValue">620px</span>
+                </div>
+                <input type="range" class="range-slider" id="searchWidthRange" min="400" max="900" value="620" step="10">
+            </div>
+            <div class="setting-item">
+                <div class="setting-header">
+                    <span class="setting-label">搜索框圆角</span>
+                    <span class="range-value" id="searchRadiusValue">22px</span>
+                </div>
+                <input type="range" class="range-slider" id="searchRadiusRange" min="10" max="40" value="22" step="1">
+            </div>
+            <div class="setting-item">
+                <div class="setting-header">
+                    <span class="setting-label">呼吸幅度</span>
+                    <span class="range-value" id="breatheAmplitudeValue">6px</span>
+                </div>
+                <input type="range" class="range-slider" id="breatheAmplitudeRange" min="0" max="20" value="6" step="1">
+            </div>
+            <div class="setting-item">
+                <div class="setting-header">
+                    <span class="setting-label">呼吸速度</span>
+                    <span class="range-value" id="breatheSpeedValue">3s</span>
+                </div>
+                <input type="range" class="range-slider" id="breatheSpeedRange" min="1" max="10" value="3" step="0.5">
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-title">指针样式</div>
+            <div class="setting-item toggle-item">
+                <span class="setting-label">指针替换</span>
+                <label class="toggle-switch"><input type="checkbox" id="customCursorToggle"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="custom-cursor-options" id="customCursorOptions" style="display:none;">
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-label">颜色</span>
+                        <span class="range-value" id="cursorColorLabel">白色</span>
+                    </div>
+                    <div class="cursor-color-picker" id="cursorColorPicker">
+                        <button class="color-swatch" data-color="#ffffff" style="background:#ffffff" title="白色"></button>
+                        <button class="color-swatch" data-color="#000000" style="background:#000000" title="黑色"></button>
+                        <button class="color-swatch" data-color="#ff6b6b" style="background:#ff6b6b" title="红色"></button>
+                        <button class="color-swatch" data-color="#4caf50" style="background:#4caf50" title="绿色"></button>
+                        <button class="color-swatch" data-color="#64b5f6" style="background:#64b5f6" title="蓝色"></button>
+                        <button class="color-swatch" data-color="#ffeb3b" style="background:#ffeb3b" title="黄色"></button>
+                        <button class="color-swatch" data-color="#ba68c8" style="background:#ba68c8" title="紫色"></button>
+                        <button class="color-swatch" data-color="#ff9800" style="background:#ff9800" title="橙色"></button>
+                        <button class="color-swatch invert-swatch" data-color="invert" title="反相">◐</button>
+                        <label class="color-custom" title="自定义颜色">
+                            <input type="color" id="cursorColorInput" value="#ffffff">
+                        </label>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-label">透明度</span>
+                        <span class="range-value" id="cursorOpacityValue">90%</span>
+                    </div>
+                    <input type="range" class="range-slider" id="cursorOpacityRange" min="10" max="100" value="90">
+                </div>
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-label">呼吸频率</span>
+                        <span class="range-value" id="cursorBreathValue">2.5s</span>
+                    </div>
+                    <input type="range" class="range-slider" id="cursorBreathRange" min="0.5" max="6" value="2.5" step="0.1">
+                </div>
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-label">拖影长度</span>
+                        <span class="range-value" id="cursorTrailValue">6</span>
+                    </div>
+                    <input type="range" class="range-slider" id="cursorTrailRange" min="0" max="20" value="6" step="1">
+                </div>
+                <div class="setting-item">
+                    <div class="setting-header">
+                        <span class="setting-label">光效强度</span>
+                        <span class="range-value" id="cursorGlowValue">60%</span>
+                    </div>
+                    <input type="range" class="range-slider" id="cursorGlowRange" min="0" max="100" value="60">
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-title">背景图片</div>
+            <div class="settings-btn-group">
+                <button id="uploadBgBtn">📁 上传</button>
+                <button id="randomBgBtn">🎲 随机</button>
+                <button id="resetBgBtn">🔄 重置</button>
+            </div>
+        </div>
+        <div class="settings-section">
+            <div class="settings-title">书签管理</div>
+            <div class="bookmark-edit-list" id="bookmarkEditList"></div>
+            <div class="add-bookmark-form">
+                <input type="text" id="bmNameInput" placeholder="名称">
+                <input type="text" id="bmUrlInput" placeholder="网址">
+                <button id="addBmBtn">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" class="file-input-hidden" id="fileInput" accept="image/*">
+    <div class="search-status" id="searchStatus"></div>
+
+    <div class="icon-picker-popup" id="iconPickerPopup">
+        <button class="icon-picker-close" id="iconPickerClose" title="关闭">✕</button>
+        <div class="icon-picker-section">
+            <div class="icon-picker-label">默认</div>
+            <button class="icon-picker-default" id="iconPickerDefault">
+                <span>🌐</span>
+                <span>从网站自动获取</span>
+            </button>
+        </div>
+        <div class="icon-picker-section">
+            <div class="icon-picker-label">字母</div>
+            <div class="icon-picker-grid letter-grid" id="iconPickerLetters"></div>
+        </div>
+        <div class="icon-picker-section">
+            <div class="icon-picker-label">白色图标</div>
+            <div class="icon-picker-grid" id="iconPickerSvg"></div>
+        </div>
+        <div class="icon-picker-section">
+            <div class="icon-picker-label">Emoji</div>
+            <div class="icon-picker-grid" id="iconPickerEmoji"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const $ = id => document.getElementById(id);
+            const background = $('background');
+            const bgOverlay = $('bgOverlay');
+            const vignetteOverlay = $('vignetteOverlay');
+            const clockDisplay = $('clockDisplay');
+            const dateDisplay = $('dateDisplay');
+            const clockWrapper = $('clockWrapper');
+            const bookmarksPanel = $('bookmarksPanel');
+            const searchBox = $('searchBox');
+            const searchInput = $('searchInput');
+            const searchPlaceholder = $('searchPlaceholder');
+            const engineBtn = $('engineBtn');
+            const engineDropdown = $('engineDropdown');
+            const engineIcon = $('engineIcon');
+            const searchBtn = $('searchBtn');
+            const settingsBtn = $('settingsBtn');
+            const settingsPanel = $('settingsPanel');
+            const showSecondsToggle = $('showSecondsToggle');
+            const showDateToggle = $('showDateToggle');
+            const clockFontBtn = $('clockFontBtn');
+            const fontOptions = $('fontOptions');
+            const vignetteRange = $('vignetteRange');
+            const vignetteValue = $('vignetteValue');
+            const searchWidthRange = $('searchWidthRange');
+            const searchWidthValue = $('searchWidthValue');
+            const searchRadiusRange = $('searchRadiusRange');
+            const searchRadiusValue = $('searchRadiusValue');
+            const breatheAmplitudeRange = $('breatheAmplitudeRange');
+            const breatheAmplitudeValue = $('breatheAmplitudeValue');
+            const breatheSpeedRange = $('breatheSpeedRange');
+            const breatheSpeedValue = $('breatheSpeedValue');
+            const bookmarkEditList = $('bookmarkEditList');
+            const bmNameInput = $('bmNameInput');
+            const bmUrlInput = $('bmUrlInput');
+            const addBmBtn = $('addBmBtn');
+            const fileInput = $('fileInput');
+            const searchStatus = $('searchStatus');
+            const iconPickerPopup = $('iconPickerPopup');
+            const iconPickerClose = $('iconPickerClose');
+            const iconPickerDefault = $('iconPickerDefault');
+            const iconPickerLetters = $('iconPickerLetters');
+            const iconPickerSvg = $('iconPickerSvg');
+            const iconPickerEmoji = $('iconPickerEmoji');
+
+            const customCursorToggle = $('customCursorToggle');
+            const customCursorOptions = $('customCursorOptions');
+            const cursorOpacityRange = $('cursorOpacityRange');
+            const cursorOpacityValue = $('cursorOpacityValue');
+            const cursorBreathRange = $('cursorBreathRange');
+            const cursorBreathValue = $('cursorBreathValue');
+            const cursorTrailRange = $('cursorTrailRange');
+            const cursorTrailValue = $('cursorTrailValue');
+            const cursorGlowRange = $('cursorGlowRange');
+            const cursorGlowValue = $('cursorGlowValue');
+            const cursorColorLabel = $('cursorColorLabel');
+            const cursorColorInput = $('cursorColorInput');
+
+            // 禁用右键菜单
+            document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            const engines = [
+                { name: 'Google', url: 'https://www.google.com/search?q=', icon: 'https://www.google.com/favicon.ico' },
+                { name: 'Bing', url: 'https://www.bing.com/search?q=', icon: 'https://www.bing.com/favicon.ico' },
+                { name: '百度', url: 'https://www.baidu.com/s?wd=', icon: 'https://www.baidu.com/favicon.ico' }
+            ];
+
+            // ============ 图标库 ============
+            function svgIcon(inner) {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+                return 'data:image/svg+xml,' + encodeURIComponent(svg);
+            }
+            const whiteIconDefs = [
+                svgIcon('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'),
+                svgIcon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'),
+                svgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+                svgIcon('<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>'),
+                svgIcon('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+                svgIcon('<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>'),
+                svgIcon('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'),
+                svgIcon('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'),
+                svgIcon('<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>'),
+                svgIcon('<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
+                svgIcon('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'),
+                svgIcon('<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>'),
+                svgIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'),
+                svgIcon('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
+                svgIcon('<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'),
+                svgIcon('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>'),
+                svgIcon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
+                svgIcon('<polyline points="20 6 9 17 4 12"/>'),
+                svgIcon('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
+                svgIcon('<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>'),
+                svgIcon('<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>'),
+                svgIcon('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'),
+                svgIcon('<polygon points="5 3 19 12 5 21 5 3"/>'),
+                svgIcon('<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'),
+                svgIcon('<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>')
+            ];
+
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+            const emojiIcons = [
+                '🔍','🏠','📧','💬','📱','📞','🌐','🔗','📌','🔔',
+                '🎵','🎬','🎮','📷','🎨','📺','🎧','📚','📖','🎤','🎸','🎹',
+                '💼','📊','💻','📝','📅','⏰','✉️','📁','🗂️','📋','🖥️','⌨️',
+                '🛒','💰','💳','🏷️','🎁','💎','🪙','💵','📈','📉',
+                '🍔','☕','🍕','🍰','🍜','🍣','🏋️','🏃','🚗','✈️','🚀','🚁','⛵','🏖️',
+                '❤️','⭐','🔥','✨','💡','🎯','⚡','🌈','🎈','🎉','🎊','💫','🌟','💥',
+                '📰','🗺️','☁️','🔒','🎓','🎭','🏆','🥇','🏅','🎪',
+                '🌸','🌺','🌻','🍀','🌿','🌳','🌲','🍁','🌙','☀️','⛅','🌊','❄️','🍎',
+                '✅','❌','⚠️','❗','❓','💯','🆕','🆗','🔱','♻️','⚙️','🛡️','🔮','🎲'
+            ];
+
+            // ============ Favicon 缓存系统 ============
+            const faviconCacheInFlight = new Set();
+
+            function getCachedFavicon(domain) {
+                try { return localStorage.getItem('favicon_cache_' + domain); } catch(e) { return null; }
+            }
+            function setCachedFavicon(domain, dataUrl) {
+                try { localStorage.setItem('favicon_cache_' + domain, dataUrl); return true; }
+                catch(e) {
+                    cleanFaviconCache();
+                    try { localStorage.setItem('favicon_cache_' + domain, dataUrl); return true; }
+                    catch(e2) { return false; }
+                }
+            }
+            function cleanFaviconCache() {
+                const keys = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith('favicon_cache_')) keys.push(k);
+                }
+                keys.slice(0, Math.ceil(keys.length / 2)).forEach(k => {
+                    try { localStorage.removeItem(k); } catch(e) {}
+                });
+            }
+
+            async function cacheFaviconAsync(domain) {
+                if (!domain || getCachedFavicon(domain) || faviconCacheInFlight.has(domain)) return;
+                faviconCacheInFlight.add(domain);
+                const sources = [
+                    `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
+                    `https://icons.duckduckgo.com/ip3/${domain}.ico`,
+                    `https://${domain}/favicon.ico`
+                ];
+                try {
+                    for (const url of sources) {
+                        try {
+                            const res = await fetch(url, { mode: 'cors', credentials: 'omit', cache: 'force-cache' });
+                            if (!res.ok) continue;
+                            const blob = await res.blob();
+                            if (!blob.type.startsWith('image/') || blob.size === 0 || blob.size > 200 * 1024) continue;
+                            const dataUrl = await new Promise((resolve, reject) => {
+                                const reader = new FileReader();
+                                reader.onloadend = () => resolve(reader.result);
+                                reader.onerror = reject;
+                                reader.readAsDataURL(blob);
+                            });
+                            if (dataUrl && dataUrl.startsWith('data:image/') && dataUrl.length > 100) {
+                                if (setCachedFavicon(domain, dataUrl)) refreshBookmarkIcons();
+                                break;
+                            }
+                        } catch (e) { continue; }
+                    }
+                } finally { faviconCacheInFlight.delete(domain); }
+            }
+
+            function refreshBookmarkIcons() {
+                const items = bookmarksPanel.querySelectorAll('.bookmark-item');
+                items.forEach((item) => {
+                    const idx = parseInt(item.dataset.bmIndex, 10);
+                    const bm = bookmarks[idx];
+                    if (!bm || bm.icon) return;
+                    const img = item.querySelector('.bookmark-icon img');
+                    if (!img) return;
+                    try {
+                        const domain = new URL(bm.url).hostname;
+                        const cached = getCachedFavicon(domain);
+                        if (cached && img.src !== cached) {
+                            img.src = cached;
+                            const fallback = item.querySelector('.bookmark-icon .fallback-letter');
+                            if (fallback) fallback.style.display = 'none';
+                            img.style.display = 'block';
+                        }
+                    } catch(e) {}
+                });
+            }
+
+            function preloadFaviconCache() {
+                bookmarks.forEach(bm => {
+                    if (bm.icon) return;
+                    try {
+                        const domain = new URL(bm.url).hostname;
+                        if (!getCachedFavicon(domain)) cacheFaviconAsync(domain);
+                    } catch(e) {}
+                });
+            }
+
+            function isLetterIcon(icon) { return icon && icon.startsWith('letter:'); }
+            function getLetterValue(icon) { return icon ? icon.substring(7) : ''; }
+            function isSvgOrImage(icon) { return icon && (icon.startsWith('http') || icon.startsWith('data:')); }
+            function isEmoji(icon) { return icon && !isLetterIcon(icon) && !isSvgOrImage(icon); }
+
+            function getBookmarkIconSrc(bm) {
+                if (bm.icon && isSvgOrImage(bm.icon)) return bm.icon;
+                try {
+                    const domain = new URL(bm.url).hostname;
+                    return getCachedFavicon(domain) || `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+                } catch(e) { return null; }
+            }
+
+            let currentEngineIndex = 0;
+            try {
+                const savedIdx = parseInt(localStorage.getItem('lastEngineIndex'), 10);
+                if (!isNaN(savedIdx) && savedIdx >= 0 && savedIdx < engines.length) currentEngineIndex = savedIdx;
+            } catch (e) {}
+
+            const bookmarkStorageKey = 'customBookmarks';
+            const defaultBookmarks = [
+                { name: 'GitHub', url: 'https://github.com' },
+                { name: 'YouTube', url: 'https://youtube.com' },
+                { name: 'Bilibili', url: 'https://bilibili.com' },
+                { name: '知乎', url: 'https://zhihu.com' },
+                { name: '微博', url: 'https://weibo.com' },
+                { name: 'Twitter', url: 'https://twitter.com' },
+                { name: 'Reddit', url: 'https://reddit.com' },
+                { name: 'Gmail', url: 'https://mail.google.com' }
+            ];
+            let bookmarks = getBookmarks();
+            let showSeconds = false;
+            let showDate = false;
+            let spaceActivated = false;
+            let iconPickerTargetIndex = -1;
+
+            function getBookmarks() {
+                try {
+                    const stored = localStorage.getItem(bookmarkStorageKey);
+                    if (stored) {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) return parsed;
+                    }
+                } catch(e) {}
+                return [...defaultBookmarks];
+            }
+            function saveBookmarks() {
+                try { localStorage.setItem(bookmarkStorageKey, JSON.stringify(bookmarks)); } catch(e) {}
+            }
+            function formatTime(date, withSeconds=true) {
+                const h = String(date.getHours()).padStart(2,'0');
+                const m = String(date.getMinutes()).padStart(2,'0');
+                return withSeconds ? `${h}:${m}:${String(date.getSeconds()).padStart(2,'0')}` : `${h}:${m}`;
+            }
+            function formatDate(date) {
+                const weekdays = ['日','一','二','三','四','五','六'];
+                return `${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日 星期${weekdays[date.getDay()]}`;
+            }
+            function showStatus(msg, duration=1800) {
+                searchStatus.textContent = msg;
+                searchStatus.classList.add('show');
+                clearTimeout(searchStatus._timeout);
+                searchStatus._timeout = setTimeout(() => searchStatus.classList.remove('show'), duration);
+            }
+
+            function updateClock() {
+                const now = new Date();
+                clockDisplay.textContent = formatTime(now, showSeconds);
+                if (showDate) dateDisplay.textContent = formatDate(now);
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            function applyDateVisibility() {
+                dateDisplay.classList.toggle('hidden-date', !showDate);
+            }
+
+            // ============ 渲染书签栏 ============
+            function renderBookmarks() {
+                bookmarksPanel.innerHTML = '';
+                bookmarks.forEach((bm, index) => {
+                    const link = document.createElement('a');
+                    link.className = 'bookmark-item';
+                    link.href = bm.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.title = bm.name;
+                    link.dataset.bmIndex = index;
+                    link.draggable = false;
+
+                    const iconBox = document.createElement('div');
+                    iconBox.className = 'bookmark-icon';
+
+                    if (isLetterIcon(bm.icon)) {
+                        iconBox.textContent = getLetterValue(bm.icon);
+                    } else if (isSvgOrImage(bm.icon)) {
+                        const img = document.createElement('img');
+                        img.src = bm.icon;
+                        img.alt = bm.name;
+                        img.onerror = function() {
+                            this.onerror = null;
+                            const src = getBookmarkIconSrc({ ...bm, icon: null });
+                            if (src) this.src = src;
+                        };
+                        iconBox.appendChild(img);
+                    } else if (isEmoji(bm.icon)) {
+                        iconBox.textContent = bm.icon;
+                    } else {
+                        const fallback = document.createElement('span');
+                        fallback.className = 'fallback-letter';
+                        fallback.textContent = bm.name.charAt(0);
+                        fallback.style.display = 'none';
+                        iconBox.appendChild(fallback);
+
+                        const img = document.createElement('img');
+                        img.alt = bm.name;
+                        img.loading = 'lazy';
+                        let primaryLoaded = false, secondaryLoaded = false;
+                        let secondaryUrl = '';
+                        try { secondaryUrl = `https://${new URL(bm.url).hostname}/favicon.ico`; } catch(e) {}
+                        const showFallback = () => {
+                            if (!primaryLoaded && !secondaryLoaded) {
+                                img.style.display = 'none';
+                                fallback.style.display = 'block';
+                            }
+                        };
+                        img.onload = () => {
+                            primaryLoaded = true;
+                            clearTimeout(timeoutId);
+                            img.style.display = 'block';
+                            fallback.style.display = 'none';
+                        };
+                        img.onerror = () => {
+                            if (!secondaryLoaded && secondaryUrl) { img.src = secondaryUrl; secondaryLoaded = true; }
+                            else showFallback();
+                        };
+                        const timeoutId = setTimeout(() => {
+                            if (!primaryLoaded && !secondaryLoaded) showFallback();
+                        }, 8000);
+                        const src = getBookmarkIconSrc(bm);
+                        if (src) img.src = src;
+                        iconBox.appendChild(img);
+                        try {
+                            const domain = new URL(bm.url).hostname;
+                            if (!getCachedFavicon(domain)) cacheFaviconAsync(domain);
+                        } catch(e) {}
+                    }
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'bookmark-name';
+                    nameSpan.textContent = bm.name;
+                    link.appendChild(iconBox);
+                    link.appendChild(nameSpan);
+                    bookmarksPanel.appendChild(link);
+                });
+            }
+
+            function createEditIconElement(bm) {
+                const box = document.createElement('div');
+                box.className = 'bm-edit-icon';
+                if (isLetterIcon(bm.icon)) {
+                    box.textContent = getLetterValue(bm.icon);
+                    box.classList.add('letter-mode');
+                    return box;
+                }
+                if (isSvgOrImage(bm.icon)) {
+                    const img = document.createElement('img');
+                    img.src = bm.icon;
+                    img.alt = bm.name;
+                    img.onerror = function() {
+                        this.onerror = null;
+                        const src = getBookmarkIconSrc({ ...bm, icon: null });
+                        if (src) this.src = src;
+                    };
+                    box.appendChild(img);
+                    return box;
+                }
+                if (isEmoji(bm.icon)) { box.textContent = bm.icon; return box; }
+                const img = document.createElement('img');
+                const src = getBookmarkIconSrc(bm);
+                if (src) img.src = src;
+                img.alt = bm.name;
+                img.onerror = function() {
+                    this.style.display = 'none';
+                    const letter = document.createElement('span');
+                    letter.className = 'letter-fallback';
+                    letter.textContent = bm.name.charAt(0);
+                    box.appendChild(letter);
+                };
+                box.appendChild(img);
+                return box;
+            }
+
+            function renderBookmarkEditList() {
+                bookmarkEditList.innerHTML = '';
+                if (bookmarks.length === 0) {
+                    bookmarkEditList.innerHTML = '<div style="color:rgba(255,255,255,0.5);text-align:center;padding:10px;">暂无书签</div>';
+                    return;
+                }
+                bookmarks.forEach((bm, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'bookmark-edit-item';
+                    div.dataset.index = index;
+
+                    const handle = document.createElement('span');
+                    handle.className = 'drag-handle';
+                    handle.textContent = '⋮⋮';
+                    handle.title = '按住拖动排序';
+                    div.appendChild(handle);
+                    div.appendChild(createEditIconElement(bm));
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'bm-edit-name';
+                    nameSpan.textContent = bm.name;
+                    nameSpan.title = bm.url;
+                    div.appendChild(nameSpan);
+
+                    const iconBtn = document.createElement('button');
+                    iconBtn.className = 'bm-icon-btn';
+                    iconBtn.textContent = '换图标';
+                    iconBtn.title = '更换图标';
+                    iconBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        showIconPicker(iconBtn.getBoundingClientRect(), index);
+                    });
+                    div.appendChild(iconBtn);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'bm-delete-btn';
+                    delBtn.innerHTML = '✕';
+                    delBtn.title = '删除书签';
+                    delBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        hideIconPicker();
+                        bookmarks.splice(index, 1);
+                        saveBookmarks();
+                        renderBookmarks();
+                        renderBookmarkEditList();
+                        showStatus(`已删除「${bm.name}」`);
+                    });
+                    div.appendChild(delBtn);
+
+                    bookmarkEditList.appendChild(div);
+                });
+                attachDragListeners();
+            }
+
+            function attachDragListeners() {
+                bookmarkEditList.querySelectorAll('.bookmark-edit-item').forEach(item => {
+                    const handle = item.querySelector('.drag-handle');
+                    if (!handle) return;
+                    handle.addEventListener('mousedown', (e) => startDrag(e, item));
+                    handle.addEventListener('touchstart', (e) => startDrag(e, item), { passive: false });
+                });
+            }
+
+            function startDrag(e, item) {
+                e.preventDefault();
+                e.stopPropagation();
+                hideIconPicker();
+                item.classList.add('dragging');
+                document.body.style.userSelect = 'none';
+                document.body.style.cursor = 'grabbing';
+                const onMove = (ev) => {
+                    if (ev.cancelable) ev.preventDefault();
+                    const y = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                    const children = Array.from(bookmarkEditList.children);
+                    let targetItem = null;
+                    for (const child of children) {
+                        if (child === item) continue;
+                        const rect = child.getBoundingClientRect();
+                        if (y >= rect.top && y <= rect.bottom) { targetItem = child; break; }
+                    }
+                    if (!targetItem) return;
+                    const itemRect = item.getBoundingClientRect();
+                    const targetRect = targetItem.getBoundingClientRect();
+                    if (itemRect.top < targetRect.top) {
+                        if (targetItem.nextSibling !== item) targetItem.after(item);
+                    } else {
+                        if (targetItem.previousSibling !== item) targetItem.before(item);
+                    }
+                };
+                const onEnd = () => {
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onEnd);
+                    document.removeEventListener('touchmove', onMove);
+                    document.removeEventListener('touchend', onEnd);
+                    document.body.style.userSelect = '';
+                    document.body.style.cursor = '';
+                    item.classList.remove('dragging');
+                    const newOrder = [];
+                    bookmarkEditList.querySelectorAll('.bookmark-edit-item').forEach(el => {
+                        const idx = parseInt(el.dataset.index, 10);
+                        if (!isNaN(idx) && bookmarks[idx]) newOrder.push(bookmarks[idx]);
+                    });
+                    if (newOrder.length === bookmarks.length) {
+                        bookmarks = newOrder;
+                        saveBookmarks();
+                        renderBookmarks();
+                        renderBookmarkEditList();
+                    }
+                };
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onEnd);
+                document.addEventListener('touchmove', onMove, { passive: false });
+                document.addEventListener('touchend', onEnd);
+            }
+
+            // ============ 书签栏长按拖动排序 ============
+            let bmLongPressTimer = null;
+            let bmDragSource = null;
+            let bmDragClone = null;
+            let bmStartX = 0, bmStartY = 0;
+            let bmJustDragged = false;
+            let bmCurrentTarget = null;
+
+            bookmarksPanel.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                const item = e.target.closest('.bookmark-item');
+                if (!item) return;
+                if (bmDragSource) return;
+
+                bmStartX = e.clientX;
+                bmStartY = e.clientY;
+
+                clearTimeout(bmLongPressTimer);
+                bmLongPressTimer = setTimeout(() => {
+                    beginBmDrag(item, e);
+                }, 380);
+            });
+
+            document.addEventListener('pointermove', (e) => {
+                if (bmLongPressTimer && !bmDragSource) {
+                    if (Math.abs(e.clientX - bmStartX) > 8 || Math.abs(e.clientY - bmStartY) > 8) {
+                        clearTimeout(bmLongPressTimer);
+                        bmLongPressTimer = null;
+                    }
+                }
+                if (bmDragSource) {
+                    e.preventDefault();
+                    updateBmDrag(e);
+                }
+            });
+
+            document.addEventListener('pointerup', () => {
+                if (bmLongPressTimer) {
+                    clearTimeout(bmLongPressTimer);
+                    bmLongPressTimer = null;
+                }
+                if (bmDragSource) {
+                    endBmDrag();
+                }
+            });
+
+            document.addEventListener('pointercancel', () => {
+                if (bmLongPressTimer) {
+                    clearTimeout(bmLongPressTimer);
+                    bmLongPressTimer = null;
+                }
+                if (bmDragSource) endBmDrag();
+            });
+
+            function beginBmDrag(item, e) {
+                bmDragSource = item;
+                bmJustDragged = true;
+
+                const rect = item.getBoundingClientRect();
+                bmDragClone = item.cloneNode(true);
+                bmDragClone.className = 'bookmark-drag-clone';
+                bmDragClone.style.left = rect.left + 'px';
+                bmDragClone.style.top = rect.top + 'px';
+                bmDragClone.style.width = rect.width + 'px';
+                bmDragClone.style.height = rect.height + 'px';
+                bmDragClone.querySelector('.bookmark-icon').style.transform = 'scale(1.15)';
+                document.body.appendChild(bmDragClone);
+
+                item.classList.add('drag-source');
+                bookmarksPanel.classList.add('dragging-bm');
+
+                bmDragClone._offsetX = e.clientX - rect.left;
+                bmDragClone._offsetY = e.clientY - rect.top;
+            }
+
+            function updateBmDrag(e) {
+                if (!bmDragClone) return;
+                const newLeft = e.clientX - bmDragClone._offsetX;
+                const newTop = e.clientY - bmDragClone._offsetY;
+                bmDragClone.style.left = newLeft + 'px';
+                bmDragClone.style.top = newTop + 'px';
+
+                const allItems = Array.from(bookmarksPanel.querySelectorAll('.bookmark-item')).filter(el => el !== bmDragSource);
+                let targetItem = null;
+                let minDist = Infinity;
+                for (const el of allItems) {
+                    const rect = el.getBoundingClientRect();
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        targetItem = el;
+                    }
+                }
+
+                if (!targetItem || minDist > 120) return;
+                if (bmCurrentTarget === targetItem) return;
+
+                const all = Array.from(bookmarksPanel.querySelectorAll('.bookmark-item'));
+                const dragPos = all.indexOf(bmDragSource);
+                const targetPos = all.indexOf(targetItem);
+                if (dragPos === -1 || targetPos === -1) return;
+
+                const oldRects = new Map();
+                all.forEach(el => {
+                    if (el === bmDragSource) return;
+                    oldRects.set(el, el.getBoundingClientRect());
+                });
+
+                if (dragPos < targetPos) {
+                    bookmarksPanel.insertBefore(bmDragSource, targetItem.nextSibling);
+                } else {
+                    bookmarksPanel.insertBefore(bmDragSource, targetItem);
+                }
+
+                all.forEach(el => {
+                    if (el === bmDragSource) return;
+                    const oldRect = oldRects.get(el);
+                    if (!oldRect) return;
+                    const newRect = el.getBoundingClientRect();
+                    const dx = oldRect.left - newRect.left;
+                    const dy = oldRect.top - newRect.top;
+                    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+                        el.style.transition = 'none';
+                        el.style.transform = `translate(${dx}px, ${dy}px)`;
+                        el.offsetHeight;
+                        el.style.transition = 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                        el.style.transform = '';
+                    }
+                });
+
+                bmCurrentTarget = targetItem;
+            }
+
+            function endBmDrag() {
+                if (bmDragClone) {
+                    bmDragClone.querySelector('.bookmark-icon').style.transform = 'scale(0.6)';
+                    bmDragClone.style.opacity = '0';
+                    bmDragClone.style.transform = 'scale(0.9)';
+                    const cloneToRemove = bmDragClone;
+                    setTimeout(() => {
+                        if (cloneToRemove.parentNode) cloneToRemove.parentNode.removeChild(cloneToRemove);
+                    }, 200);
+                    bmDragClone = null;
+                }
+
+                if (bmDragSource) {
+                    bmDragSource.classList.remove('drag-source');
+                }
+
+                bookmarksPanel.classList.remove('dragging-bm');
+
+                const items = Array.from(bookmarksPanel.querySelectorAll('.bookmark-item'));
+                const newBookmarks = [];
+                items.forEach(el => {
+                    const idx = parseInt(el.dataset.bmIndex, 10);
+                    if (!isNaN(idx) && bookmarks[idx]) newBookmarks.push(bookmarks[idx]);
+                });
+                if (newBookmarks.length === bookmarks.length) {
+                    bookmarks = newBookmarks;
+                    saveBookmarks();
+                    renderBookmarks();
+                    renderBookmarkEditList();
+                }
+
+                bmDragSource = null;
+                bmCurrentTarget = null;
+            }
+
+            bookmarksPanel.addEventListener('click', (e) => {
+                if (bmJustDragged) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    bmJustDragged = false;
+                }
+            }, true);
+
+            // ============ 图标选择器 ============
+            function buildIconPickerGrids() {
+                iconPickerLetters.innerHTML = '';
+                letters.forEach(letter => {
+                    const btn = document.createElement('button');
+                    btn.textContent = letter;
+                    btn.dataset.icon = 'letter:' + letter;
+                    btn.type = 'button';
+                    btn.addEventListener('click', () => selectIcon('letter:' + letter));
+                    iconPickerLetters.appendChild(btn);
+                });
+                iconPickerSvg.innerHTML = '';
+                whiteIconDefs.forEach(svgUrl => {
+                    const btn = document.createElement('button');
+                    const img = document.createElement('img');
+                    img.src = svgUrl;
+                    img.alt = '图标';
+                    btn.appendChild(img);
+                    btn.dataset.icon = svgUrl;
+                    btn.type = 'button';
+                    btn.addEventListener('click', () => selectIcon(svgUrl));
+                    iconPickerSvg.appendChild(btn);
+                });
+                iconPickerEmoji.innerHTML = '';
+                emojiIcons.forEach(icon => {
+                    const btn = document.createElement('button');
+                    btn.textContent = icon;
+                    btn.dataset.icon = icon;
+                    btn.type = 'button';
+                    btn.addEventListener('click', () => selectIcon(icon));
+                    iconPickerEmoji.appendChild(btn);
+                });
+            }
+            function selectIcon(iconValue) {
+                if (iconPickerTargetIndex < 0) return;
+                bookmarks[iconPickerTargetIndex].icon = iconValue;
+                saveBookmarks();
+                renderBookmarks();
+                renderBookmarkEditList();
+                showStatus('✅ 已更换图标');
+                hideIconPicker();
+            }
+            buildIconPickerGrids();
+
+            function showIconPicker(anchorRect, bookmarkIndex) {
+                iconPickerTargetIndex = bookmarkIndex;
+                const bm = bookmarks[bookmarkIndex];
+                iconPickerDefault.classList.toggle('selected', !bm.icon);
+                document.querySelectorAll('.icon-picker-grid button').forEach(btn => {
+                    btn.classList.toggle('selected', btn.dataset.icon === bm.icon);
+                });
+                const popupWidth = 332, popupHeight = 460;
+                let top = anchorRect.bottom + 6;
+                let left = anchorRect.right - popupWidth;
+                if (left < 10) left = 10;
+                if (left + popupWidth > window.innerWidth - 10) left = window.innerWidth - popupWidth - 10;
+                if (top + popupHeight > window.innerHeight - 10) top = window.innerHeight - popupHeight - 10;
+                if (top < 10) top = 10;
+                iconPickerPopup.style.top = top + 'px';
+                iconPickerPopup.style.left = left + 'px';
+                iconPickerPopup.classList.add('active');
+            }
+            function hideIconPicker() {
+                iconPickerPopup.classList.remove('active');
+                iconPickerTargetIndex = -1;
+            }
+            iconPickerDefault.addEventListener('click', () => {
+                if (iconPickerTargetIndex < 0) return;
+                const bm = bookmarks[iconPickerTargetIndex];
+                delete bm.icon;
+                saveBookmarks();
+                renderBookmarks();
+                renderBookmarkEditList();
+                try {
+                    const domain = new URL(bm.url).hostname;
+                    if (!getCachedFavicon(domain)) cacheFaviconAsync(domain);
+                } catch(e) {}
+                showStatus('已恢复为默认图标');
+                hideIconPicker();
+            });
+            iconPickerClose.addEventListener('click', (e) => { e.stopPropagation(); hideIconPicker(); });
+            document.addEventListener('click', (e) => {
+                if (!iconPickerPopup.contains(e.target) && !e.target.classList.contains('bm-icon-btn')) hideIconPicker();
+            });
+
+            renderBookmarks();
+            renderBookmarkEditList();
+            preloadFaviconCache();
+            if ('requestIdleCallback' in window) requestIdleCallback(() => preloadFaviconCache(), { timeout: 3000 });
+
+            // ============ 书签栏开关 ============
+            let bookmarksVisible = false;
+            function toggleBookmarks(force) {
+                bookmarksVisible = force !== undefined ? force : !bookmarksPanel.classList.contains('active');
+                bookmarksPanel.classList.toggle('active', bookmarksVisible);
+                clockWrapper.classList.toggle('clock-enlarged', bookmarksVisible);
+            }
+            clockWrapper.addEventListener('click', (e) => { e.stopPropagation(); toggleBookmarks(); });
+            document.addEventListener('click', (e) => {
+                if (!bookmarksPanel.contains(e.target) && !clockWrapper.contains(e.target)) toggleBookmarks(false);
+                if (!settingsPanel.contains(e.target) && !settingsBtn.contains(e.target)) settingsPanel.classList.remove('active');
+                if (!searchBox.contains(e.target)) {
+                    engineDropdown.classList.remove('active');
+                    if (!searchBox.contains(document.activeElement)) {
+                        document.body.classList.remove('search-focused');
+                        searchBox.classList.remove('lifted');
+                        background.classList.remove('blurred');
+                        bgOverlay.classList.remove('dimmed');
+                        background.classList.remove('zoom-in');
+                    }
+                }
+            });
+
+            // ============ 搜索引擎 ============
+            function renderEngineDropdown() {
+                engineDropdown.innerHTML = '';
+                engines.forEach((engine, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'engine-option' + (index === currentEngineIndex ? ' selected' : '');
+                    btn.innerHTML = `<img src="${engine.icon}" alt="${engine.name}" onerror="this.src='https://www.google.com/favicon.ico'"><span class="engine-name">${engine.name}</span><span class="check-mark">✓</span>`;
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        currentEngineIndex = index;
+                        try { localStorage.setItem('lastEngineIndex', index); } catch (e) {}
+                        updateEngineIcon();
+                        renderEngineDropdown();
+                        engineDropdown.classList.remove('active');
+                        showStatus(`已切换至 ${engine.name}`);
+                        searchInput.focus();
+                    });
+                    engineDropdown.appendChild(btn);
+                });
+            }
+            function updateEngineIcon() {
+                const engine = engines[currentEngineIndex];
+                engineIcon.src = engine.icon;
+                engineIcon.alt = engine.name;
+            }
+            engineBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isActive = engineDropdown.classList.contains('active');
+                engineDropdown.classList.toggle('active', !isActive);
+                if (!isActive) renderEngineDropdown();
+            });
+
+            let lastWheelTime = 0;
+            engineBtn.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const now = Date.now();
+                if (now - lastWheelTime < 90) return;
+                lastWheelTime = now;
+                const direction = e.deltaY > 0 ? 1 : -1;
+                currentEngineIndex = (currentEngineIndex + direction + engines.length) % engines.length;
+                try { localStorage.setItem('lastEngineIndex', currentEngineIndex); } catch (e) {}
+                updateEngineIcon();
+                if (engineDropdown.classList.contains('active')) renderEngineDropdown();
+                engineIcon.style.animation = 'none';
+                void engineIcon.offsetWidth;
+                engineIcon.style.animation = 'engine-spin 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+                showStatus(`🔍 ${engines[currentEngineIndex].name}`, 800);
+            }, { passive: false });
+
+            renderEngineDropdown();
+            updateEngineIcon();
+
+            // ============ 搜索 ============
+            function performSearch() {
+                const query = searchInput.value.trim();
+                if (!query) { showStatus('请输入搜索内容'); searchInput.focus(); return; }
+                window.open(engines[currentEngineIndex].url + encodeURIComponent(query), '_blank');
+                searchInput.value = '';
+                searchPlaceholder.classList.remove('hidden');
+                searchInput.focus();
+            }
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); performSearch(); }
+                if (e.key === 'Escape') {
+                    searchInput.blur();
+                    engineDropdown.classList.remove('active');
+                }
+            });
+
+            searchInput.addEventListener('focus', () => searchBox.classList.add('input-focused'));
+            searchInput.addEventListener('blur', () => {
+                searchBox.classList.remove('input-focused');
+                if (!searchInput.value) searchPlaceholder.classList.remove('hidden');
+            });
+            searchInput.addEventListener('input', () => {
+                searchPlaceholder.classList.toggle('hidden', !!searchInput.value.trim());
+            });
+
+            let glowFrame = 0;
+            let glowPointerX = 0;
+            let glowPointerY = 0;
+            function updateSearchGlow() {
+                glowFrame = 0;
+                const rect = searchBox.getBoundingClientRect();
+                searchBox.style.setProperty('--glow-x', ((glowPointerX - rect.left) / rect.width * 100).toFixed(2) + '%');
+                searchBox.style.setProperty('--glow-y', ((glowPointerY - rect.top) / rect.height * 100).toFixed(2) + '%');
+            }
+            searchBox.addEventListener('mousemove', e => {
+                glowPointerX = e.clientX;
+                glowPointerY = e.clientY;
+                if (!glowFrame) glowFrame = requestAnimationFrame(updateSearchGlow);
+            });
+
+            bookmarksPanel.addEventListener('mousemove', (e) => {
+                const rect = bookmarksPanel.getBoundingClientRect();
+                bookmarksPanel.style.setProperty('--bookmark-glow-x', ((e.clientX - rect.left) / rect.width * 100).toFixed(2) + '%');
+                bookmarksPanel.style.setProperty('--bookmark-glow-y', ((e.clientY - rect.top) / rect.height * 100).toFixed(2) + '%');
+            });
+
+            searchBox.addEventListener('focusin', () => {
+                background.classList.add('blurred', 'zoom-in');
+                bgOverlay.classList.add('dimmed');
+                searchBox.classList.add('lifted');
+                document.body.classList.add('search-focused');
+            });
+            searchBox.addEventListener('focusout', (e) => {
+                if (!searchBox.contains(e.relatedTarget)) {
+                    background.classList.remove('blurred', 'zoom-in');
+                    bgOverlay.classList.remove('dimmed');
+                    if (!spaceActivated) searchBox.classList.remove('lifted');
+                    document.body.classList.remove('search-focused');
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && !e.repeat) {
+                    if (spaceActivated && document.activeElement === searchInput && searchInput.value.trim() === '') {
+                        e.preventDefault();
+                        searchInput.blur();
+                        searchBox.classList.remove('lifted');
+                        document.body.classList.remove('search-focused');
+                        background.classList.remove('blurred', 'zoom-in');
+                        bgOverlay.classList.remove('dimmed');
+                        spaceActivated = false;
+                    } else if (!spaceActivated && document.activeElement !== searchInput) {
+                        e.preventDefault();
+                        searchInput.focus();
+                        searchBox.classList.add('lifted');
+                        document.body.classList.add('search-focused');
+                        background.classList.add('blurred', 'zoom-in');
+                        bgOverlay.classList.add('dimmed');
+                        spaceActivated = true;
+                    }
+                }
+            });
+
+            searchInput.addEventListener('mousedown', () => { spaceActivated = false; });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === '/' && document.activeElement !== searchInput) {
+                    e.preventDefault();
+                    searchInput.focus();
+                    searchInput.select();
+                    spaceActivated = false;
+                }
+            });
+
+            settingsBtn.addEventListener('mousedown', (e) => e.preventDefault());
+            settingsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                settingsPanel.classList.toggle('active');
+                document.body.classList.add('search-focused');
+            });
+
+            // ============ 时钟字体 ============
+            clockFontBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                fontOptions.classList.toggle('open');
+                clockFontBtn.classList.toggle('open');
+            });
+            document.querySelectorAll('.font-option').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const fontName = btn.dataset.font;
+                    document.documentElement.style.setProperty('--font-clock-current', `'${fontName}'`);
+                    try { localStorage.setItem('clockFont', fontName); } catch(e) {}
+                    document.querySelectorAll('.font-option').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    showStatus(`已切换字体为 ${fontName}`);
+                });
+            });
+            (function loadClockFont() {
+                try {
+                    const saved = localStorage.getItem('clockFont');
+                    if (saved) {
+                        document.documentElement.style.setProperty('--font-clock-current', `'${saved}'`);
+                        document.querySelectorAll('.font-option').forEach(b => {
+                            b.classList.toggle('selected', b.dataset.font === saved);
+                        });
+                    } else {
+                        const defBtn = document.querySelector('.font-option[data-font="Quicksand"]');
+                        if (defBtn) defBtn.classList.add('selected');
+                    }
+                } catch(e) {}
+            })();
+
+            // ============ 设置持久化 ============
+            function saveSetting(key, value) {
+                try { localStorage.setItem(key, JSON.stringify(value)); } catch(e) {}
+            }
+            function loadSetting(key, defaultValue) {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val !== null ? JSON.parse(val) : defaultValue;
+                } catch(e) { return defaultValue; }
+            }
+
+            showSeconds = loadSetting('showSeconds', false);
+            showSecondsToggle.checked = showSeconds;
+            showSecondsToggle.addEventListener('change', () => {
+                showSeconds = showSecondsToggle.checked;
+                saveSetting('showSeconds', showSeconds);
+                updateClock();
+            });
+
+            showDate = loadSetting('showDate', false);
+            showDateToggle.checked = showDate;
+            applyDateVisibility();
+            showDateToggle.addEventListener('change', () => {
+                showDate = showDateToggle.checked;
+                saveSetting('showDate', showDate);
+                applyDateVisibility();
+                updateClock();
+            });
+
+            const savedVignette = loadSetting('vignetteStrength', 25);
+            vignetteRange.value = savedVignette;
+            vignetteValue.textContent = savedVignette + '%';
+            document.documentElement.style.setProperty('--vignette-opacity', savedVignette / 100);
+            vignetteRange.addEventListener('input', () => {
+                const val = vignetteRange.value;
+                vignetteValue.textContent = val + '%';
+                document.documentElement.style.setProperty('--vignette-opacity', val / 100);
+                saveSetting('vignetteStrength', val);
+            });
+
+            const savedWidth = loadSetting('searchWidth', 620);
+            const savedHeight = loadSetting('searchHeight', 58);
+            searchWidthRange.value = savedWidth;
+            searchWidthValue.textContent = savedWidth + 'px';
+            document.documentElement.style.setProperty('--search-width', savedWidth + 'px');
+            document.documentElement.style.setProperty('--search-height', savedHeight + 'px');
+            searchWidthRange.addEventListener('input', () => {
+                const w = searchWidthRange.value;
+                searchWidthValue.textContent = w + 'px';
+                document.documentElement.style.setProperty('--search-width', w + 'px');
+                const h = Math.max(48, Math.min(70, Math.round(58 + (w - 620) * 0.03)));
+                document.documentElement.style.setProperty('--search-height', h + 'px');
+                saveSetting('searchWidth', w);
+                saveSetting('searchHeight', h);
+            });
+
+            const savedRadius = loadSetting('searchRadius', 22);
+            searchRadiusRange.value = savedRadius;
+            searchRadiusValue.textContent = savedRadius + 'px';
+            document.documentElement.style.setProperty('--search-radius', savedRadius + 'px');
+            searchRadiusRange.addEventListener('input', () => {
+                const r = searchRadiusRange.value;
+                searchRadiusValue.textContent = r + 'px';
+                document.documentElement.style.setProperty('--search-radius', r + 'px');
+                saveSetting('searchRadius', r);
+            });
+
+            const savedAmplitude = loadSetting('breatheAmplitude', 6);
+            breatheAmplitudeRange.value = savedAmplitude;
+            breatheAmplitudeValue.textContent = savedAmplitude + 'px';
+            document.documentElement.style.setProperty('--breathe-amplitude', savedAmplitude + 'px');
+            breatheAmplitudeRange.addEventListener('input', () => {
+                const val = breatheAmplitudeRange.value;
+                breatheAmplitudeValue.textContent = val + 'px';
+                document.documentElement.style.setProperty('--breathe-amplitude', val + 'px');
+                saveSetting('breatheAmplitude', val);
+            });
+
+            const savedSpeed = loadSetting('breatheSpeed', 3);
+            breatheSpeedRange.value = savedSpeed;
+            breatheSpeedValue.textContent = savedSpeed + 's';
+            document.documentElement.style.setProperty('--breathe-duration', savedSpeed + 's');
+            breatheSpeedRange.addEventListener('input', () => {
+                const val = breatheSpeedRange.value;
+                breatheSpeedValue.textContent = val + 's';
+                document.documentElement.style.setProperty('--breathe-duration', val + 's');
+                saveSetting('breatheSpeed', val);
+            });
+
+            // ============ 自定义指针系统 ============
+            let customCursorEnabled = false;
+            let cursorOpacity = 0.9;
+            let cursorBreath = 2.5;
+            let cursorTrail = 6;
+            let cursorGlow = 0.6;
+            let cursorColor = '#ffffff';
+
+            let cursorCanvas = null;
+            let cursorCtx = null;
+            let cursorDPR = 1;
+            let mousePos = { x: -100, y: -100 };
+            let cursorPos = { x: -100, y: -100 };
+            let cursorVel = { x: 0, y: 0 };
+            let cursorHistory = [];
+            let isMouseInWindow = false;
+            let cursorRAF = null;
+
+            let cursorScale = 1;
+            let cursorScaleVel = 0;
+            let targetCursorScale = 1;
+
+            let canvasResizeBound = false;
+
+            const MAX_HISTORY = 200;
+            const MIN_SAMPLE_DIST = 2;
+
+            function hexToRgbTriplet(hex) {
+                if (hex === 'invert') return '255,255,255';
+                let h = hex.replace('#', '');
+                if (h.length === 3) h = h.split('').map(c => c + c).join('');
+                const num = parseInt(h, 16);
+                if (isNaN(num)) return '255,255,255';
+                return `${(num >> 16) & 255},${(num >> 8) & 255},${num & 255}`;
+            }
+
+            function createCursorCanvas() {
+                if (cursorCanvas) return;
+                cursorCanvas = document.createElement('canvas');
+                cursorCanvas.className = 'custom-cursor-canvas';
+                // 修复：创建时立即应用反相模式（从 localStorage 加载的）
+                if (cursorColor === 'invert') cursorCanvas.classList.add('invert-mode');
+                document.body.appendChild(cursorCanvas);
+                cursorCtx = cursorCanvas.getContext('2d');
+                resizeCursorCanvas();
+                if (!canvasResizeBound) {
+                    window.addEventListener('resize', resizeCursorCanvas);
+                    canvasResizeBound = true;
+                }
+                mousePos.x = -100; mousePos.y = -100;
+                cursorPos.x = -100; cursorPos.y = -100;
+                cursorVel.x = 0; cursorVel.y = 0;
+                cursorHistory = [];
+            }
+
+            function resizeCursorCanvas() {
+                if (!cursorCanvas) return;
+                cursorDPR = window.devicePixelRatio || 1;
+                cursorCanvas.width = Math.round(window.innerWidth * cursorDPR);
+                cursorCanvas.height = Math.round(window.innerHeight * cursorDPR);
+                cursorCanvas.style.width = window.innerWidth + 'px';
+                cursorCanvas.style.height = window.innerHeight + 'px';
+            }
+
+            function onCursorMove(e) {
+                mousePos.x = e.clientX;
+                mousePos.y = e.clientY;
+                isMouseInWindow = true;
+            }
+
+            function onCursorDown() {
+                targetCursorScale = 0.6;
+            }
+            function onCursorUp() {
+                targetCursorScale = 1;
+            }
+            function onCursorLeave() {
+                isMouseInWindow = false;
+                targetCursorScale = 1;
+            }
+            // 修复：使用 mouseenter 事件的坐标直接重置位置和状态，避免瞬移和抽搐
+            function onCursorEnter(e) {
+                const x = (e && typeof e.clientX === 'number') ? e.clientX : mousePos.x;
+                const y = (e && typeof e.clientY === 'number') ? e.clientY : mousePos.y;
+                mousePos.x = x;
+                mousePos.y = y;
+                cursorPos.x = x;
+                cursorPos.y = y;
+                cursorVel.x = 0;
+                cursorVel.y = 0;
+                cursorHistory = [{ x: x, y: y }];
+                cursorScale = 1;
+                cursorScaleVel = 0;
+                targetCursorScale = 1;
+                isMouseInWindow = true;
+            }
+
+            function recordHistory() {
+                const last = cursorHistory[cursorHistory.length - 1];
+                if (!last) {
+                    cursorHistory.push({ x: cursorPos.x, y: cursorPos.y });
+                    return;
+                }
+                const dist = Math.hypot(cursorPos.x - last.x, cursorPos.y - last.y);
+                if (dist > MIN_SAMPLE_DIST) {
+                    const steps = Math.min(50, Math.ceil(dist / MIN_SAMPLE_DIST));
+                    for (let i = 1; i <= steps; i++) {
+                        cursorHistory.push({
+                            x: last.x + (cursorPos.x - last.x) * (i / steps),
+                            y: last.y + (cursorPos.y - last.y) * (i / steps)
+                        });
+                    }
+                } else {
+                    cursorHistory.push({ x: cursorPos.x, y: cursorPos.y });
+                }
+                if (cursorHistory.length > MAX_HISTORY) {
+                    cursorHistory.splice(0, cursorHistory.length - MAX_HISTORY);
+                }
+            }
+
+            function drawCursorFrame() {
+                if (!cursorCtx) return;
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                cursorCtx.setTransform(cursorDPR, 0, 0, cursorDPR, 0, 0);
+                cursorCtx.clearRect(0, 0, w, h);
+
+                if (!isMouseInWindow) return;
+
+                const rgb = hexToRgbTriplet(cursorColor);
+                const baseRadius = 9;
+                const currentRadius = baseRadius * cursorScale;
+
+                if (cursorGlow > 0.01) {
+                    const now = performance.now();
+                    const phase = (now % (cursorBreath * 1000)) / (cursorBreath * 1000);
+                    const pulse = 0.5 + 0.5 * Math.sin(phase * Math.PI * 2);
+                    const glowAlpha = cursorGlow * (0.25 + pulse * 0.55);
+                    const glowRadius = currentRadius * (2.6 + pulse * 0.9);
+
+                    const grad = cursorCtx.createRadialGradient(
+                        cursorPos.x, cursorPos.y, currentRadius * 0.6,
+                        cursorPos.x, cursorPos.y, glowRadius
+                    );
+                    grad.addColorStop(0, `rgba(${rgb}, ${glowAlpha * 0.7})`);
+                    grad.addColorStop(0.5, `rgba(${rgb}, ${glowAlpha * 0.25})`);
+                    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+                    cursorCtx.fillStyle = grad;
+                    cursorCtx.beginPath();
+                    cursorCtx.arc(cursorPos.x, cursorPos.y, glowRadius, 0, Math.PI * 2);
+                    cursorCtx.fill();
+                }
+
+                const trailPts = Math.round(cursorTrail * 3);
+                if (trailPts > 0 && cursorHistory.length >= 2) {
+                    const start = Math.max(0, cursorHistory.length - trailPts - 1);
+                    const pts = cursorHistory.slice(start);
+                    const total = pts.length;
+
+                    for (let i = 0; i < total - 1; i++) {
+                        const t = i / (total - 1);
+                        const r = currentRadius * Math.pow(t, 0.85);
+                        const alpha = Math.pow(t, 1.6) * cursorOpacity * 0.95;
+                        if (r < 0.4 || alpha < 0.01) continue;
+                        cursorCtx.beginPath();
+                        cursorCtx.arc(pts[i].x, pts[i].y, r, 0, Math.PI * 2);
+                        cursorCtx.fillStyle = `rgba(${rgb}, ${alpha})`;
+                        cursorCtx.fill();
+                    }
+                }
+
+                cursorCtx.beginPath();
+                cursorCtx.arc(cursorPos.x, cursorPos.y, currentRadius, 0, Math.PI * 2);
+                cursorCtx.fillStyle = `rgba(${rgb}, ${cursorOpacity})`;
+                cursorCtx.fill();
+            }
+
+            function animateCursor() {
+                if (!cursorCanvas) { cursorRAF = null; return; }
+
+                const stiffness = 0.22;
+                const damping = 0.68;
+                cursorVel.x += (mousePos.x - cursorPos.x) * stiffness;
+                cursorVel.y += (mousePos.y - cursorPos.y) * stiffness;
+                cursorVel.x *= damping;
+                cursorVel.y *= damping;
+                cursorPos.x += cursorVel.x;
+                cursorPos.y += cursorVel.y;
+
+                const scaleStiffness = 0.12;
+                const scaleDamping = 0.78;
+                cursorScaleVel += (targetCursorScale - cursorScale) * scaleStiffness;
+                cursorScaleVel *= scaleDamping;
+                cursorScale += cursorScaleVel;
+
+                if (cursorScale < 0.4) { cursorScale = 0.4; cursorScaleVel = 0; }
+                if (cursorScale > 1.15) { cursorScale = 1.15; cursorScaleVel = 0; }
+
+                recordHistory();
+                drawCursorFrame();
+                cursorRAF = requestAnimationFrame(animateCursor);
+            }
+
+            function startCustomCursor() {
+                if (cursorRAF) return;
+                createCursorCanvas();
+                // 再次确保 invert-mode 同步
+                if (cursorCanvas) {
+                    cursorCanvas.classList.toggle('invert-mode', cursorColor === 'invert');
+                }
+                document.addEventListener('mousemove', onCursorMove);
+                document.addEventListener('mousedown', onCursorDown);
+                document.addEventListener('mouseup', onCursorUp);
+                document.addEventListener('mouseleave', onCursorLeave);
+                document.addEventListener('mouseenter', onCursorEnter);
+                cursorRAF = requestAnimationFrame(animateCursor);
+                if (cursorCanvas) cursorCanvas.classList.add('visible');
+            }
+
+            function stopCustomCursor() {
+                if (cursorRAF) {
+                    cancelAnimationFrame(cursorRAF);
+                    cursorRAF = null;
+                }
+                document.removeEventListener('mousemove', onCursorMove);
+                document.removeEventListener('mousedown', onCursorDown);
+                document.removeEventListener('mouseup', onCursorUp);
+                document.removeEventListener('mouseleave', onCursorLeave);
+                document.removeEventListener('mouseenter', onCursorEnter);
+                if (cursorCanvas) {
+                    cursorCanvas.classList.remove('visible');
+                    if (cursorCtx) cursorCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                }
+                cursorScale = 1;
+                cursorScaleVel = 0;
+                targetCursorScale = 1;
+            }
+
+            function applyCursorColor(color) {
+                cursorColor = color;
+                document.documentElement.style.setProperty('--cursor-color', color === 'invert' ? '#ffffff' : color);
+
+                document.querySelectorAll('.color-swatch[data-color]').forEach(b => {
+                    b.classList.toggle('selected', b.dataset.color === color);
+                });
+                if (color !== 'invert') {
+                    cursorColorInput.value = color;
+                }
+                if (cursorCanvas) cursorCanvas.classList.toggle('invert-mode', color === 'invert');
+
+                const names = {
+                    '#ffffff': '白色', '#000000': '黑色', '#ff6b6b': '红色',
+                    '#4caf50': '绿色', '#64b5f6': '蓝色', '#ffeb3b': '黄色',
+                    '#ba68c8': '紫色', '#ff9800': '橙色', 'invert': '反相'
+                };
+                cursorColorLabel.textContent = names[color] || color;
+                saveSetting('cursorColor', color);
+            }
+
+            function applyCustomCursorState() {
+                if (customCursorEnabled) {
+                    document.body.classList.add('custom-cursor-active');
+                    customCursorOptions.style.display = 'block';
+                    startCustomCursor();
+                } else {
+                    document.body.classList.remove('custom-cursor-active');
+                    customCursorOptions.style.display = 'none';
+                    stopCustomCursor();
+                }
+            }
+
+            customCursorEnabled = loadSetting('customCursorEnabled', false);
+            cursorOpacity = loadSetting('cursorOpacity', 0.9);
+            cursorBreath = loadSetting('cursorBreath', 2.5);
+            cursorTrail = loadSetting('cursorTrail', 6);
+            cursorGlow = loadSetting('cursorGlow', 0.6);
+            cursorColor = loadSetting('cursorColor', '#ffffff');
+
+            customCursorToggle.checked = customCursorEnabled;
+            cursorOpacityRange.value = Math.round(cursorOpacity * 100);
+            cursorOpacityValue.textContent = Math.round(cursorOpacity * 100) + '%';
+            cursorBreathRange.value = cursorBreath;
+            cursorBreathValue.textContent = cursorBreath + 's';
+            cursorTrailRange.value = cursorTrail;
+            cursorTrailValue.textContent = cursorTrail;
+            cursorGlowRange.value = Math.round(cursorGlow * 100);
+            cursorGlowValue.textContent = Math.round(cursorGlow * 100) + '%';
+
+            document.documentElement.style.setProperty('--cursor-opacity', cursorOpacity);
+            document.documentElement.style.setProperty('--cursor-breath-duration', cursorBreath + 's');
+            document.documentElement.style.setProperty('--cursor-glow', cursorGlow);
+            applyCursorColor(cursorColor);
+
+            customCursorToggle.addEventListener('change', () => {
+                customCursorEnabled = customCursorToggle.checked;
+                saveSetting('customCursorEnabled', customCursorEnabled);
+                applyCustomCursorState();
+            });
+
+            cursorOpacityRange.addEventListener('input', () => {
+                const val = parseInt(cursorOpacityRange.value, 10);
+                cursorOpacity = val / 100;
+                cursorOpacityValue.textContent = val + '%';
+                document.documentElement.style.setProperty('--cursor-opacity', cursorOpacity);
+                saveSetting('cursorOpacity', cursorOpacity);
+            });
+
+            cursorBreathRange.addEventListener('input', () => {
+                const val = parseFloat(cursorBreathRange.value);
+                cursorBreath = val;
+                cursorBreathValue.textContent = val + 's';
+                document.documentElement.style.setProperty('--cursor-breath-duration', val + 's');
+                saveSetting('cursorBreath', val);
+            });
+
+            cursorTrailRange.addEventListener('input', () => {
+                const val = parseInt(cursorTrailRange.value, 10);
+                cursorTrail = val;
+                cursorTrailValue.textContent = val;
+                saveSetting('cursorTrail', val);
+            });
+
+            cursorGlowRange.addEventListener('input', () => {
+                const val = parseInt(cursorGlowRange.value, 10);
+                cursorGlow = val / 100;
+                cursorGlowValue.textContent = val + '%';
+                document.documentElement.style.setProperty('--cursor-glow', cursorGlow);
+                saveSetting('cursorGlow', cursorGlow);
+            });
+
+            document.querySelectorAll('.color-swatch[data-color]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    applyCursorColor(btn.dataset.color);
+                });
+            });
+            cursorColorInput.addEventListener('input', () => {
+                applyCursorColor(cursorColorInput.value);
+            });
+
+            applyCustomCursorState();
+
+            // ============ 背景管理 ============
+            const bgKey = 'customBackground';
+            const defaultBgUrl = 'https://picsum.photos/1920/1080?random=default';
+            function applyBackground(url) {
+                if (!url) return;
+                const img = new Image();
+                img.onload = () => {
+                    background.style.backgroundImage = `url("${url}")`;
+                    lgLoadTexture(url);
+                };
+                img.onerror = () => { if (url !== defaultBgUrl) applyBackground(defaultBgUrl); };
+                img.src = url;
+            }
+            function loadBackground() {
+                try {
+                    const saved = localStorage.getItem(bgKey);
+                    if (saved) { applyBackground(saved); return; }
+                } catch(e) {}
+                applyBackground(defaultBgUrl);
+            }
+            function saveBackground(url) {
+                try { if (!(url.startsWith('data:') && url.length > 4*1024*1024)) localStorage.setItem(bgKey, url); } catch(e) {}
+            }
+            $('uploadBgBtn').addEventListener('click', () => fileInput.click());
+            $('randomBgBtn').addEventListener('click', () => {
+                const url = `https://picsum.photos/1920/1080?random=${Date.now()}`;
+                applyBackground(url); saveBackground(url); showStatus('🎲 随机背景已应用');
+            });
+            $('resetBgBtn').addEventListener('click', () => {
+                localStorage.removeItem(bgKey); applyBackground(defaultBgUrl); showStatus('🔄 已恢复默认背景');
+            });
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => { applyBackground(e.target.result); saveBackground(e.target.result); showStatus('📁 自定义背景已应用'); };
+                    reader.readAsDataURL(fileInput.files[0]);
+                    fileInput.value = '';
+                }
+            });
+
+            addBmBtn.addEventListener('click', () => {
+                const name = bmNameInput.value.trim();
+                const url = bmUrlInput.value.trim();
+                if (!name || !url) { showStatus('请填写名称和网址'); return; }
+                let finalUrl = url;
+                if (!/^https?:\/\//i.test(finalUrl)) finalUrl = 'https://' + finalUrl;
+                bookmarks.push({ name, url: finalUrl });
+                saveBookmarks();
+                renderBookmarks();
+                renderBookmarkEditList();
+                try { cacheFaviconAsync(new URL(finalUrl).hostname); } catch(e) {}
+                bmNameInput.value = ''; bmUrlInput.value = '';
+                showStatus(`✅ 已添加「${name}」`);
+            });
+
+            // ============ 液态玻璃预设 ============
+            const LG_DEFAULTS = {
+                lgStrength: 1.6,
+                lgBand: 18,
+                lgChroma: 0,
+                lgBlur: 0.25,
+                lgContrast: 1.2,
+                lgBrightness: 1.05,
+                lgSaturate: 1.1,
+                lgTint: 0.14,
+                lgRim: 0.55,
+                lgDepth: 0.5,
+                lgJelly: true,
+                lgPressX: 1.05,
+                lgPressY: 0.93,
+                lgSpring: 500,
+                lgLight: true,
+                lgLightPower: 1,
+                lgLightLife: 1400
+            };
+
+            const LG_CSS_VARS = {
+                lgBlur: { name: '--lg-blur', fmt: v => v + 'px' },
+                lgContrast: { name: '--lg-contrast', fmt: v => String(v) },
+                lgBrightness: { name: '--lg-brightness', fmt: v => String(v) },
+                lgSaturate: { name: '--lg-saturate', fmt: v => String(v) },
+                lgTint: { name: '--lg-tint', fmt: v => String(v) },
+                lgRim: { name: '--lg-rim', fmt: v => String(v) },
+                lgDepth: { name: '--lg-depth', fmt: v => String(v) }
+            };
+
+            const LG_GROUPS = [
+                {
+                    title: '折射', open: true, items: [
+                        { key: 'lgStrength', label: '折射强度', min: 0, max: 2.5, step: 0.05, digits: 2, suffix: '×' },
+                        { key: 'lgBand', label: '折射圈宽度', min: 2, max: 40, step: 1, digits: 0, suffix: 'px' },
+                        { key: 'lgChroma', label: '边缘色散', min: 0, max: 6, step: 0.1, digits: 1, suffix: 'px' }
+                    ]
+                },
+                {
+                    title: '滤镜链', open: false, items: [
+                        { key: 'lgBlur', label: '模糊', min: 0, max: 4, step: 0.05, digits: 2, suffix: 'px' },
+                        { key: 'lgContrast', label: '对比度', min: 0.8, max: 1.8, step: 0.01, digits: 2 },
+                        { key: 'lgBrightness', label: '亮度', min: 0.6, max: 1.6, step: 0.01, digits: 2 },
+                        { key: 'lgSaturate', label: '饱和度', min: 0.5, max: 2.5, step: 0.01, digits: 2 }
+                    ]
+                },
+                {
+                    title: '玻璃外观', open: false, items: [
+                        { key: 'lgTint', label: '玻璃底色', min: 0, max: 0.5, step: 0.01, digits: 2 },
+                        { key: 'lgRim', label: '边缘高光', min: 0, max: 1, step: 0.01, digits: 2 },
+                        { key: 'lgDepth', label: '底部厚度', min: 0, max: 1, step: 0.01, digits: 2 }
+                    ]
+                },
+                {
+                    title: '交互', open: false, items: [
+                        { key: 'lgJelly', label: '果冻按压', type: 'toggle' },
+                        { key: 'lgPressX', label: '按压变宽', min: 1, max: 1.2, step: 0.01, digits: 2 },
+                        { key: 'lgPressY', label: '按压压扁', min: 0.8, max: 1, step: 0.01, digits: 2 },
+                        { key: 'lgSpring', label: '回弹时长', min: 200, max: 1000, step: 20, digits: 0, suffix: 'ms' },
+                        { key: 'lgLight', label: '体积光', type: 'toggle' },
+                        { key: 'lgLightPower', label: '光强', min: 0, max: 2, step: 0.05, digits: 2 },
+                        { key: 'lgLightLife', label: '光寿命', min: 600, max: 3000, step: 50, digits: 0, suffix: 'ms' }
+                    ]
+                }
+            ];
+
+            const lgState = Object.assign({}, LG_DEFAULTS);
+            Object.keys(LG_DEFAULTS).forEach(key => {
+                const saved = loadSetting(key, LG_DEFAULTS[key]);
+                if (typeof LG_DEFAULTS[key] === 'number') {
+                    const num = parseFloat(saved);
+                    lgState[key] = isFinite(num) ? num : LG_DEFAULTS[key];
+                } else {
+                    lgState[key] = !!saved;
+                }
+            });
+
+            const liquidOptions = $('liquidGlassOptions');
+            const presetSwitch = $('presetSwitch');
+            const lgInputs = {};
+            const lgFilter = $('lgFilter');
+            const lgMapImage = $('lgMapImage');
+            const lgMaps = new Map();
+            let lgMapKey = '';
+            let lgMapBand = 0;
+            let lgDisplacements = [];
+            let lgMapTimer = 0;
+            let lgSpringAnimation = null;
+            let lgSizeAnimation = null;
+            let lgLastWidth = 0;
+            let lgLastHeight = 0;
+            const lgReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+            // SVG backdrop 在移动中依赖浏览器重新捕获背景。直接采样壁纸纹理，
+            // 使用浮点屏幕坐标计算折射，避免小幅呼吸被背景捕获的像素边界量化。
+            let lgGpu = null, lgGpuFrame = 0, lgTextureRequest = 0;
+            let lgTextureUrl = '', lgTextureReady = false;
+            function lgInitGpu() {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false,
+                    stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power' });
+                if (!gl) return null;
+                const vertex = `attribute vec2 position;
+                    varying vec2 uv;
+                    void main() { uv = vec2(position.x * .5 + .5, .5 - position.y * .5);
+                        gl_Position = vec4(position, 0., 1.); }`;
+                const fragment = `precision highp float;
+                    varying vec2 uv;
+                    uniform sampler2D wallpaper;
+                    uniform vec2 viewport, imageSize, boxSize;
+                    uniform vec4 box;
+                    uniform float radius, band, strength, chroma, bgScale, dim, vignette;
+                    uniform float blurSize, contrastValue, brightnessValue, saturation, tint, focused;
+                    vec3 sampleWall(vec2 p) {
+                        vec2 area = viewport + 40.;
+                        float cover = max(area.x / imageSize.x, area.y / imageSize.y);
+                        vec2 coord = .5 + (p - viewport * .5) / (bgScale * imageSize * cover);
+                        vec3 color = texture2D(wallpaper, coord).rgb;
+                        // 与壁纸的聚焦亮度、遮罩和暗角保持一致。
+                        color *= mix(1., .86, focused);
+                        float edge = clamp((length((p - viewport * .5) / (viewport * .5)) / 1.41421356 - .4) / .6, 0., 1.);
+                        return color * (1. - edge * vignette) * (1. - dim);
+                    }
+                    vec3 glass(vec2 p) {
+                        vec2 d = vec2(blurSize + focused * 2.5);
+                        return (sampleWall(p) * 4. + sampleWall(p + vec2(d.x, 0.)) +
+                            sampleWall(p - vec2(d.x, 0.)) + sampleWall(p + vec2(0., d.y)) +
+                            sampleWall(p - vec2(0., d.y))) / 8.;
+                    }
+                    void main() {
+                        vec2 local = (uv - .5) * boxSize;
+                        vec2 q = abs(local) - boxSize * .5 + radius;
+                        vec2 corner = max(q, 0.);
+                        float len = length(corner);
+                        float distance = len + min(max(q.x, q.y), 0.) - radius;
+                        vec2 normal = len > .0001 ? corner / len : (q.x > q.y ? vec2(1., 0.) : vec2(0., 1.));
+                        float edge = clamp(1. + distance / max(band, .5), 0., 1.);
+                        vec2 bend = -sign(local) * normal * edge * edge;
+                        vec2 world = box.xy + uv * box.zw;
+                        vec2 displacement = bend * band * strength;
+                        vec3 color = glass(world + displacement);
+                        if (chroma > .05 && strength > 0.) {
+                            color.r = glass(world + displacement + bend * chroma).r;
+                            color.b = glass(world + displacement - bend * chroma).b;
+                        }
+                        color = (color - .5) * contrastValue + .5;
+                        color *= brightnessValue;
+                        float luminance = dot(color, vec3(.2126, .7152, .0722));
+                        color = mix(vec3(luminance), color, saturation);
+                        color = mix(color, vec3(1.), tint);
+                        gl_FragColor = vec4(color, 1.);
+                    }`;
+                function compile(type, source) {
+                    const shader = gl.createShader(type);
+                    gl.shaderSource(shader, source); gl.compileShader(shader);
+                    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                        gl.deleteShader(shader); throw new Error('Liquid glass shader compilation failed');
+                    }
+                    return shader;
+                }
+                try {
+                    const program = gl.createProgram();
+                    const vs = compile(gl.VERTEX_SHADER, vertex), fs = compile(gl.FRAGMENT_SHADER, fragment);
+                    gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
+                    gl.deleteShader(vs); gl.deleteShader(fs);
+                    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Liquid glass shader link failed');
+                    gl.useProgram(program);
+                    const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+                    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+                    const position = gl.getAttribLocation(program, 'position');
+                    gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+                    const texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texture);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                    const uniforms = {};
+                    for (const name of ['wallpaper','viewport','imageSize','boxSize','box','radius','band','strength','chroma',
+                        'bgScale','dim','vignette','blurSize','contrastValue','brightnessValue','saturation','tint','focused']) {
+                        uniforms[name] = gl.getUniformLocation(program, name);
+                    }
+                    canvas.className = 'lg-refraction-canvas';
+                    canvas.hidden = true;
+                    canvas.setAttribute('aria-hidden', 'true');
+                    searchBox.prepend(canvas);
+                    canvas.addEventListener('webglcontextlost', e => {
+                        e.preventDefault(); lgTextureReady = false; lgStopGpu();
+                    });
+                    canvas.addEventListener('webglcontextrestored', () => {
+                        canvas.remove(); lgGpu = null;
+                        if (lgTextureUrl) lgLoadTexture(lgTextureUrl);
+                    });
+                    return { gl, canvas, uniforms, imageWidth: 1, imageHeight: 1 };
+                } catch (error) {
+                    console.warn(error.message); return null;
+                }
+            }
+
+            function lgStopGpu() {
+                cancelAnimationFrame(lgGpuFrame); lgGpuFrame = 0;
+                searchBox.classList.remove('lg-gpu');
+                if (lgGpu) lgGpu.canvas.hidden = true;
+            }
+
+            function lgLoadTexture(url) {
+                const request = ++lgTextureRequest;
+                lgTextureUrl = url; lgTextureReady = false; lgStopGpu();
+                if (!lgGpu) lgGpu = lgInitGpu();
+                if (!lgGpu) return;
+                const image = new Image();
+                // 跨域壁纸需允许 CORS；不支持时保留原来的 SVG 玻璃。
+                image.crossOrigin = 'anonymous';
+                image.onload = () => {
+                    if (request !== lgTextureRequest) return;
+                    try {
+                        const { gl } = lgGpu;
+                        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+                        if (gl.getError() !== gl.NO_ERROR) throw new Error('Wallpaper texture upload failed');
+                        lgGpu.imageWidth = image.naturalWidth; lgGpu.imageHeight = image.naturalHeight;
+                        lgTextureReady = true; lgStartGpu();
+                    } catch (error) { lgStopGpu(); }
+                };
+                image.onerror = () => { if (request === lgTextureRequest) lgStopGpu(); };
+                image.src = url;
+            }
+
+            function lgStartGpu() {
+                if (lgGpuFrame || !lgTextureReady || document.hidden || !searchBox.classList.contains('preset-liquid')) return;
+                lgGpu.canvas.hidden = false;
+                function draw() {
+                    lgGpuFrame = 0;
+                    if (!lgTextureReady || document.hidden || !searchBox.classList.contains('preset-liquid')) return;
+                    const { gl, canvas, uniforms: u } = lgGpu;
+                    const rect = canvas.getBoundingClientRect();
+                    const w = searchBox.clientWidth, h = searchBox.clientHeight;
+                    const dpr = Math.min(devicePixelRatio || 1, 2);
+                    const pw = Math.max(1, Math.round(w * dpr)), ph = Math.max(1, Math.round(h * dpr));
+                    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+                    gl.viewport(0, 0, pw, ph);
+                    gl.uniform2f(u.viewport, innerWidth, innerHeight);
+                    gl.uniform2f(u.imageSize, lgGpu.imageWidth, lgGpu.imageHeight);
+                    gl.uniform2f(u.boxSize, w, h);
+                    gl.uniform4f(u.box, rect.x, rect.y, rect.width, rect.height);
+                    const css = getComputedStyle(searchBox), bgCss = getComputedStyle(background);
+                    const overlay = getComputedStyle(bgOverlay).backgroundColor.match(/[\d.]+/g);
+                    const rootCss = getComputedStyle(document.documentElement);
+                    const focused = background.classList.contains('blurred');
+                    const values = { radius: Math.min(parseFloat(css.borderTopLeftRadius) || 0, w/2, h/2),
+                        band: lgState.lgBand, strength: lgState.lgStrength, chroma: lgState.lgChroma,
+                        bgScale: parseFloat(bgCss.transform.slice(7)) || 1,
+                        dim: overlay?.length === 4 ? Number(overlay[3]) : 0,
+                        vignette: parseFloat(rootCss.getPropertyValue('--vignette-opacity')) || 0,
+                        blurSize: lgState.lgBlur, contrastValue: lgState.lgContrast,
+                        brightnessValue: lgState.lgBrightness, saturation: lgState.lgSaturate,
+                        tint: focused ? lgState.lgTint * 1.5 + .03 : lgState.lgTint, focused: focused ? 1 : 0 };
+                    for (const [key, value] of Object.entries(values)) gl.uniform1f(u[key], value);
+                    gl.drawArrays(gl.TRIANGLES, 0, 6);
+                    searchBox.classList.add('lg-gpu');
+                    lgGpuFrame = requestAnimationFrame(draw);
+                }
+                lgGpuFrame = requestAnimationFrame(draw);
+            }
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) lgStopGpu(); else lgStartGpu();
+            });
+            let lgPressing = false;
+
+            function lgFormat(item, value) {
+                const digits = item.digits || 0;
+                return Number(value).toFixed(digits) + (item.suffix || '');
+            }
+
+            function lgApplyCssVar(key, value) {
+                const def = LG_CSS_VARS[key];
+                if (def) document.documentElement.style.setProperty(def.name, def.fmt(value));
+            }
+
+            function lgMakeSlider(item) {
+                const wrap = document.createElement('div');
+                wrap.className = 'setting-item';
+                const header = document.createElement('div');
+                header.className = 'setting-header';
+                const label = document.createElement('span');
+                label.className = 'setting-label';
+                label.textContent = item.label;
+                const valueEl = document.createElement('span');
+                valueEl.className = 'range-value';
+                valueEl.id = item.key + 'Value';
+                valueEl.textContent = lgFormat(item, lgState[item.key]);
+                header.appendChild(label);
+                header.appendChild(valueEl);
+                const input = document.createElement('input');
+                input.type = 'range';
+                input.className = 'range-slider';
+                input.id = item.key + 'Range';
+                input.min = item.min;
+                input.max = item.max;
+                input.step = item.step;
+                input.value = lgState[item.key];
+                input.addEventListener('input', () => lgSet(item.key, parseFloat(input.value), true));
+                wrap.appendChild(header);
+                wrap.appendChild(input);
+                lgInputs[item.key] = { input: input, valueEl: valueEl, item: item };
+                return wrap;
+            }
+
+            function lgMakeToggle(item) {
+                const wrap = document.createElement('div');
+                wrap.className = 'setting-item toggle-item';
+                const label = document.createElement('span');
+                label.className = 'setting-label';
+                label.textContent = item.label;
+                const sw = document.createElement('label');
+                sw.className = 'toggle-switch';
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.checked = !!lgState[item.key];
+                input.addEventListener('change', () => lgSet(item.key, input.checked, true));
+                const slider = document.createElement('span');
+                slider.className = 'toggle-slider';
+                sw.appendChild(input);
+                sw.appendChild(slider);
+                wrap.appendChild(label);
+                wrap.appendChild(sw);
+                lgInputs[item.key] = { input: input, item: item };
+                return wrap;
+            }
+
+            function lgBuildControls() {
+                liquidOptions.innerHTML = '';
+                LG_GROUPS.forEach(group => {
+                    const box = document.createElement('div');
+                    box.className = 'lg-group' + (group.open ? '' : ' collapsed');
+                    const head = document.createElement('div');
+                    head.className = 'lg-group-head';
+                    head.textContent = group.title;
+                    head.addEventListener('click', () => box.classList.toggle('collapsed'));
+                    const body = document.createElement('div');
+                    body.className = 'lg-group-body';
+                    group.items.forEach(item => {
+                        body.appendChild(item.type === 'toggle' ? lgMakeToggle(item) : lgMakeSlider(item));
+                    });
+                    box.appendChild(head);
+                    box.appendChild(body);
+                    liquidOptions.appendChild(box);
+                });
+                const reset = document.createElement('button');
+                reset.type = 'button';
+                reset.className = 'lg-reset';
+                reset.textContent = '恢复默认参数';
+                reset.addEventListener('click', lgResetToDefaults);
+                liquidOptions.appendChild(reset);
+            }
+
+            function lgSet(key, value, persist) {
+                if (lgState[key] === value) return;
+                lgState[key] = value;
+                const ui = lgInputs[key];
+                if (ui) {
+                    if (ui.valueEl) ui.valueEl.textContent = lgFormat(ui.item, value);
+                    if (ui.input && ui.input.type === 'range' && ui.input.value !== String(value)) {
+                        ui.input.value = value;
+                    }
+                }
+                if (LG_CSS_VARS[key]) lgApplyCssVar(key, value);
+                if (key === 'lgStrength' || key === 'lgChroma') {
+                    lgWriteFilter();
+                } else if (key === 'lgBand') {
+                    lgRequestRebuildMap();
+                }
+                if (persist) saveSetting(key, value);
+            }
+
+            function lgResetToDefaults() {
+                Object.keys(LG_DEFAULTS).forEach(key => {
+                    lgSet(key, LG_DEFAULTS[key], true);
+                    const ui = lgInputs[key];
+                    if (ui && ui.input && ui.input.type === 'checkbox') ui.input.checked = !!LG_DEFAULTS[key];
+                });
+                showStatus('已恢复液态玻璃默认参数');
+            }
+
+            function lgRequestRebuildMap() {
+                if (!searchBox.classList.contains('preset-liquid')) return;
+                clearTimeout(lgMapTimer);
+                lgMapTimer = setTimeout(() => {
+                    if (lgSizeAnimation?.playState !== 'running') lgUpdateMap();
+                }, 100);
+            }
+
+            // 贴图只描述圆角边缘的方向和衰减。折射强度独立作用于 SVG 的 scale。
+            function lgMakeMap(w, h, radius, band) {
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return '';
+                const pixels = ctx.createImageData(w, h);
+                const data = pixels.data;
+                for (let y = 0; y < h; y++) {
+                    const py = y + 0.5 - h / 2;
+                    const qy = Math.abs(py) - h / 2 + radius;
+                    for (let x = 0; x < w; x++) {
+                        const px = x + 0.5 - w / 2;
+                        const qx = Math.abs(px) - w / 2 + radius;
+                        let distance, nx, ny;
+                        if (qx > 0 && qy > 0) {
+                            const length = Math.sqrt(qx * qx + qy * qy);
+                            distance = length - radius;
+                            nx = qx / length;
+                            ny = qy / length;
+                        } else {
+                            distance = Math.max(qx, qy) - radius;
+                            nx = qx > qy ? 1 : 0;
+                            ny = 1 - nx;
+                        }
+                        const falloff = 1 + Math.max(-1, Math.min(0, distance / band));
+                        const amount = 127.5 * falloff * falloff;
+                        const i = (y * w + x) * 4;
+                        data[i] = 127.5 - Math.sign(px) * nx * amount;
+                        data[i + 1] = 127.5 - Math.sign(py) * ny * amount;
+                        data[i + 3] = 255;
+                    }
+                }
+                ctx.putImageData(pixels, 0, 0);
+                return canvas.toDataURL('image/png');
+            }
+
+            function lgUpdateMap() {
+                if (!searchBox.classList.contains('preset-liquid')) return;
+                const w = searchBox.offsetWidth;
+                const h = searchBox.offsetHeight;
+                if (w < 2 || h < 2) return;
+                const radius = Math.min(parseFloat(getComputedStyle(searchBox).borderTopLeftRadius) || 0, w / 2, h / 2);
+                const band = Math.max(0.5, lgState.lgBand);
+                const key = [w, h, radius, band].join('/');
+                if (key === lgMapKey) return;
+                let url = lgMaps.get(key);
+                if (url) {
+                    lgMaps.delete(key);
+                } else {
+                    url = lgMakeMap(w, h, radius, band);
+                    if (!url) return;
+                    if (lgMaps.size >= 8) lgMaps.delete(lgMaps.keys().next().value);
+                }
+                lgMaps.set(key, url);
+                lgMapImage.setAttribute('href', url);
+                lgMapKey = key;
+                if (lgMapBand !== band) {
+                    lgMapBand = band;
+                    lgWriteFilter();
+                }
+            }
+
+            function lgWriteFilter() {
+                if (!lgMapKey) return;
+                const scale = 2 * lgMapBand * Math.max(0, lgState.lgStrength);
+                searchBox.style.setProperty('--lg-refraction', scale > 0 ? 'url(#lgFilter)' : ' ');
+                if (scale === 0) return;
+                const chroma = Math.max(0, lgState.lgChroma);
+                const scales = chroma > 0.05 ? [scale + 2 * chroma, scale, Math.max(0, scale - 2 * chroma)] : [scale];
+                if (lgDisplacements.length !== scales.length) {
+                    // 保留 feImage；仅在单通道折射与 RGB 色散之间切换时重建后续节点。
+                    while (lgFilter.lastElementChild !== lgMapImage) lgFilter.lastElementChild.remove();
+                    lgDisplacements = [];
+                    function primitive(tag, attributes) {
+                        const node = document.createElementNS(lgFilter.namespaceURI, tag);
+                        for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+                        lgFilter.appendChild(node);
+                        return node;
+                    }
+                    const channels = scales.length === 1 ? ['G'] : ['R', 'G', 'B'];
+                    channels.forEach((channel, index) => {
+                        lgDisplacements.push(primitive('feDisplacementMap', {
+                            in: 'SourceGraphic', in2: 'lgMap', xChannelSelector: 'R', yChannelSelector: 'G', result: 'lgD' + channel
+                        }));
+                        if (channels.length === 3) {
+                            const matrix = Array(20).fill(0);
+                            matrix[index * 6] = matrix[18] = 1;
+                            primitive('feColorMatrix', { in: 'lgD' + channel, values: matrix.join(' '), result: 'lgC' + channel });
+                        }
+                    });
+                    if (channels.length === 3) {
+                        primitive('feBlend', { in: 'lgCR', in2: 'lgCG', mode: 'screen', result: 'lgRG' });
+                        primitive('feBlend', { in: 'lgRG', in2: 'lgCB', mode: 'screen' });
+                    }
+                }
+                scales.forEach((value, i) => lgDisplacements[i].setAttribute('scale', value.toFixed(3)));
+            }
+
+            function lgApplyPreset(name, persist) {
+                const liquid = name === 'liquid';
+                searchBox.classList.toggle('preset-liquid', liquid);
+                document.body.classList.toggle('lg-preset', liquid);
+                liquidOptions.classList.toggle('hidden', !liquid);
+                presetSwitch.querySelectorAll('.preset-option').forEach(btn => {
+                    btn.classList.toggle('selected', btn.dataset.preset === name);
+                });
+                if (liquid) {
+                    lgUpdateMap();
+                    lgStartGpu();
+                    lgLastWidth = searchBox.offsetWidth;
+                    lgLastHeight = searchBox.offsetHeight;
+                } else {
+                    lgStopGpu();
+                    clearTimeout(lgMapTimer);
+                    lgSpringAnimation?.cancel();
+                    lgSizeAnimation?.cancel();
+                    lgSpringAnimation = lgSizeAnimation = null;
+                    lgLastWidth = lgLastHeight = 0;
+                    lgPressing = false;
+                    searchBox.style.transform = '';
+                    searchBox.classList.remove('lg-pressing');
+                }
+                if (persist) saveSetting('searchPreset', name);
+            }
+
+            function lgSetScale(sx, sy) {
+                searchBox.style.transform = 'translate(-50%, -50%) scale(' +
+                    sx.toFixed(4) + ', ' + sy.toFixed(4) + ')';
+            }
+
+            function lgEmitLight() {
+                if (!lgState.lgLight || lgState.lgLightPower <= 0.01) return;
+                const rect = searchBox.getBoundingClientRect();
+                const SIZE = 320;
+                const el = document.createElement('div');
+                el.className = 'lg-light';
+                el.innerHTML = '<div class="lg-light-rays"></div><div class="lg-light-core"></div>';
+                const life = Math.max(300, lgState.lgLightLife);
+                el.style.setProperty('--lg-life', life + 'ms');
+                el.style.setProperty('--lg-light-a', String(Math.min(2, lgState.lgLightPower)));
+                el.style.left = (rect.left + rect.width / 2) + 'px';
+                el.style.top = (rect.top + rect.height / 2) + 'px';
+                el.style.transform = 'scale(' +
+                    Math.max(0.2, rect.width * 2.6 / SIZE).toFixed(3) + ', ' +
+                    Math.max(0.08, rect.height * 2.6 / SIZE).toFixed(3) + ')';
+                document.querySelector('.lg-light')?.remove();
+                el.classList.add('play');
+                el.addEventListener('animationend', e => {
+                    if (e.target === el) el.remove();
+                });
+                document.body.appendChild(el);
+            }
+
+            function lgPressDown() {
+                if (!searchBox.classList.contains('preset-liquid')) return;
+                lgSpringAnimation?.cancel();
+                lgEmitLight();
+                if (!lgState.lgJelly || lgReducedMotion.matches) return;
+                lgPressing = true;
+                searchBox.classList.add('lg-pressing');
+                lgSetScale(lgState.lgPressX, lgState.lgPressY);
+            }
+
+            function lgSpringEase(t) {
+                return 1 - Math.exp(-5 * t) * Math.cos(9 * t);
+            }
+
+            function lgPressUp() {
+                if (!lgPressing) return;
+                lgPressing = false;
+                const fromX = lgState.lgPressX;
+                const fromY = lgState.lgPressY;
+                const duration = Math.max(120, lgState.lgSpring);
+                // 预采样弹簧曲线，交给浏览器合成动画，不再每帧写内联样式。
+                const frames = [];
+                for (let i = 0; i <= 60; i++) {
+                    const t = i / 60;
+                    const k = lgSpringEase(t);
+                    frames.push({ transform: 'translate(-50%, -50%) scale(' +
+                        (fromX + (1 - fromX) * k) + ', ' + (fromY + (1 - fromY) * k) + ')', offset: t });
+                }
+                frames[60].transform = 'translate(-50%, -50%) scale(1, 1)';
+                const animation = searchBox.animate(frames, { duration, easing: 'linear' });
+                lgSpringAnimation = animation;
+                animation.onfinish = () => {
+                    searchBox.style.transform = '';
+                    searchBox.classList.remove('lg-pressing');
+                    animation.cancel();
+                    if (lgSpringAnimation === animation) lgSpringAnimation = null;
+                };
+            }
+
+            function lgResize() {
+                const w = searchBox.offsetWidth, h = searchBox.offsetHeight;
+                if (!searchBox.classList.contains('preset-liquid')) {
+                    lgLastWidth = lgLastHeight = 0;
+                    return;
+                }
+                if (lgLastWidth && lgLastHeight && (w !== lgLastWidth || h !== lgLastHeight) &&
+                    !lgReducedMotion.matches) {
+                    // 中断时从当前可见尺寸继续，避免快速移入移出或连续调节时跳变。
+                    const scale = getComputedStyle(searchBox).scale.split(' ').map(Number);
+                    const sx = Number.isFinite(scale[0]) ? scale[0] : 1;
+                    const sy = Number.isFinite(scale[1]) ? scale[1] : sx;
+                    const fromX = lgLastWidth * sx / w;
+                    const fromY = lgLastHeight * sy / h;
+                    lgSizeAnimation?.cancel();
+                    lgSizeAnimation = searchBox.animate([
+                        // 独立 scale 会缩放 translate(-50%)，补偿以保持中心位置。
+                        { scale: fromX + ' ' + fromY,
+                          translate: ((fromX - 1) * w / 2) + 'px ' + ((fromY - 1) * h / 2) + 'px' },
+                        { scale: '1 1', translate: '0px 0px' }
+                    ], { duration: 400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                    lgSizeAnimation.onfinish = () => {
+                        lgSizeAnimation = null;
+                        lgRequestRebuildMap();
+                    };
+                }
+                lgLastWidth = w;
+                lgLastHeight = h;
+                lgRequestRebuildMap();
+            }
+
+            Object.keys(LG_CSS_VARS).forEach(key => lgApplyCssVar(key, lgState[key]));
+            lgBuildControls();
+
+            presetSwitch.querySelectorAll('.preset-option').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    lgApplyPreset(btn.dataset.preset, true);
+                    showStatus(btn.dataset.preset === 'liquid' ? '💧 已切换到液态玻璃' : '已切换到经典预设');
+                });
+            });
+
+            const lgSavedPreset = loadSetting('searchPreset', 'classic');
+            lgApplyPreset(lgSavedPreset === 'liquid' ? 'liquid' : 'classic', false);
+
+            searchBox.addEventListener('transitionend', (e) => {
+                if (e.target === searchBox &&
+                    (e.propertyName === 'width' || e.propertyName === 'height' || e.propertyName === 'border-radius')) {
+                    lgRequestRebuildMap();
+                }
+            });
+            searchBox.addEventListener('pointerdown', (e) => { if (e.button === 0) lgPressDown(); });
+            window.addEventListener('pointerup', lgPressUp);
+            window.addEventListener('pointercancel', lgPressUp);
+            searchRadiusRange.addEventListener('input', () => lgRequestRebuildMap());
+            if (window.ResizeObserver) {
+                const lgResizeObserver = new ResizeObserver(lgResize);
+                lgResizeObserver.observe(searchBox);
+            } else {
+                window.addEventListener('resize', lgRequestRebuildMap);
+            }
+
+            loadBackground();
+            console.log('✅ 起始页已加载');
+        })();
+    </script>
+</body>
+</html>

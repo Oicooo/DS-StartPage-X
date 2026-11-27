@@ -1,0 +1,5 @@
+.publish/
+.ego-*/
+Thumbs.db
+.DS_Store
+*.log
