@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DS 起始页 X v1.1</title>
+    <title>ᯠ  _   ̫  _ ̥ ᯄ ੭</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700&family=Righteous&family=Bebas+Neue&family=Roboto+Mono:wght@300;400;500&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1240,7 +1240,7 @@ function uiTranslateTree(root) {
 function uiSetLanguage(language,persist=true) {
     uiLanguage=UI_LANGUAGES.includes(language)?language:'zh-CN';
     document.documentElement.lang=uiLanguage;
-    document.title=uiText('DS 起始页 X')+' v1.1';
+    // 标签页沿用 v1.0 的表情标题，保持原始空格，不随语言切换。
     if(persist)saveSetting('language',uiLanguage);
     uiTranslateTree(document.body);updateClock();
     for(const button of document.querySelectorAll('[data-language]'))button.setAttribute('aria-pressed',String(button.dataset.language===uiLanguage));
