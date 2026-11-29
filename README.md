@@ -1,102 +1,72 @@
 # DS 起始页 X · DS StartPage X
 
-## v1.1
+从2026年9月8日到11月28日，经历初始阶段28个版本的迭代，我们发布了v1.0版本，并将坚持优化更新，敬请期待。
 
-新增简体中文、繁體中文与 English 界面，设置底部始终显示语言切换；搜索框装饰文字固定为 SEARCH。液态玻璃支持叠加毛玻璃遮罩，经典与液态玻璃共用可调节的背景模糊、压暗设置，默认分别为 7px、45%。
+From September 8 to November 28, 2026, we went through 28 initial iterations and released v1.0. We will keep improving the project—stay tuned.
 
-新增书签与搜索引擎编辑、删除撤销、完整配置导入导出；修复输入法、快捷键、弹层关闭、存储失败、壁纸加载及焦点外观问题，并优化设置滚动条。
+**当前版本 / Current version: v1.2**
 
-Adds Simplified Chinese, Traditional Chinese, and English, with language controls always visible at the bottom of settings. The decorative SEARCH label stays in English. Liquid glass gains a frosted overlay; both presets share adjustable background blur and dimming, defaulting to 7px and 45%.
+[在线演示 / Live demo](https://oicooo.github.io/DS-StartPage-X/) · [下载独立 HTML / Standalone HTML](./DS%E8%B5%B7%E5%A7%8B%E9%A1%B5X_v1.2.html) · [使用帮助 / User guide](docs/HELP.zh-CN.md) · [版本日志 / Changelog](CHANGELOG.md) · [v1.2 图文更新报告 / Illustrated release notes](docs/releases/v1.2.md) · [Releases](https://github.com/Oicooo/DS-StartPage-X/releases)
 
-Adds bookmark and engine editing, deletion undo, and full configuration backups. Fixes IME, shortcuts, overlay dismissal, storage failures, wallpaper loading, and focus artifacts, with a refined settings scrollbar.
+![v1.2 作者默认主页 / Author defaults](docs/screenshots/v1.2-home.png)
 
-[使用帮助 / User guide（中文）](docs/HELP.zh-CN.md) · [v1.1 更新报告 / Release notes](docs/releases/v1.1.md) · [GitHub Releases](https://github.com/Oicooo/DS-StartPage-X/releases)
+## 中文
 
-配置备份包含设置、书签、搜索引擎和壁纸。导入前校验并预览，保存失败时尝试回滚；旧 v1.1 备份缺少新增字段时自动使用默认值。v1.0 HTML 仍保留。
+DS 起始页 X 是一个可直接在浏览器打开的个人起始页。时钟、搜索、书签与壁纸集中在一个 HTML 文件内，支持简体中文、繁體中文与 English，无需账号或后端。
 
-Backups include settings, bookmarks, engines, and wallpaper. Imports are validated and previewed, with rollback attempted on failed writes. Older v1.1 backups receive defaults for newly added fields. The v1.0 HTML remains available.
+### v1.2 有什么新变化
 
-**经过 28 个版本的迭代，浏览器主页达到了可用水平。**
+- **三个独立外观层级**：搜索框、书签背板、书签图标分别选择经典或液态玻璃。背板可以隐藏，背板与图标可分别调节大小，图标支持描边、圆角和额外磨砂。
+- **更完整的书签管理**：按住拖动排序、批量选择应用图标包、逐项换图标；提供 Simple Icons、Dashboard Icons、Font Awesome Brands，以及字母、白色图标、黑色 Lucide 图标和 Emoji。未匹配的网站保留原图标。
+- **书签栏常驻与动效**：果冻弹出、平滑收起、保留形状的拖动浮层和落位动画；开启常驻后时钟保持原始大小。
+- **边调边看**：打开设置自动显示书签栏，默认进入搜索未聚焦状态；调整聚焦效果相关参数时切到对应预览。
+- **可靠的本地配置**：设置、壁纸、书签和引擎可完整备份与迁移；修复撤销点击、编辑错位、连续导入竞争和存储失败后的导出状态。
+- **页面内禁用默认右键菜单**，保留浏览器自身的工具栏和快捷键行为。
 
-**After 28 versions of iteration, this browser start page has reached a usable state.**
+### 经典与液态玻璃：森林细纹理壁纸
 
-[在线演示 / Live demo](https://oicooo.github.io/DS-StartPage-X/) · [下载独立 HTML / Standalone HTML](./DS%E8%B5%B7%E5%A7%8B%E9%A1%B5X_v1.1.html)
+| 经典 / Classic | 液态玻璃 / Liquid glass |
+| --- | --- |
+| ![森林经典预设](docs/screenshots/v1.2-forest-classic.png) | ![森林液态玻璃预设](docs/screenshots/v1.2-forest-liquid.png) |
 
-![DS 起始页 X 主界面 / Main view](docs/screenshots/home.png)
+经典以柔和模糊和半透明底色为主；液态玻璃会弯折树枝、叶片和树干等细纹理。还可在折射之上增加磨砂，减少纹理干扰。更多默认壁纸对比、磨砂效果及书签管理截图见 [v1.2 图文报告](docs/releases/v1.2.md)。
 
-## 介绍
-
-DS 起始页 X 是一个可直接在浏览器中打开的个人起始页。它把时钟、搜索、常用书签和壁纸放在同一张页面里，用呼吸动画、液态玻璃折射和可调节的视觉效果，让每天打开浏览器的第一眼更有趣。
-
-### 项目特点
-
-- **液态玻璃搜索框**：经典与液态玻璃两种预设；支持折射强度、边缘色散、模糊、底色和高光调节。WebGL 使用浮点坐标采样壁纸，让折射跟随呼吸位移连续变化；不支持时回退到 SVG 效果。
-- **有反馈的交互**：搜索框呼吸起伏、聚焦展开、果冻按压回弹和体积光效果；可调节呼吸幅度与速度。
-- **多搜索引擎**：内置 Google、Bing、百度，支持切换与滚轮选择；可在设置的“搜索引擎”栏目中添加、删除引擎，并保存在本地。添加时在搜索地址中用 `%s` 表示关键词，例如 `https://duckduckgo.com/?q=%s`。
-- **书签管理**：添加、编辑、删除、拖动排序，并选择图标、表情或字母图标。
-- **个性化外观**：上传壁纸、随机背景、暗角调节、时钟字体、日期和秒数显示，以及带拖影的自定义光标。
-- **设置本地保存**：使用浏览器 `localStorage` 保存个性化设置；无需账号或后端服务。
-- **单文件使用**：核心界面、样式和脚本都在一个 HTML 文件中，无需安装依赖或执行构建。
-
-### 搜索与液态玻璃
-
-![聚焦搜索与引擎切换 / Focused search and engine selection](docs/screenshots/search.png)
-
-### 个性化设置
-
-![液态玻璃与外观设置 / Liquid glass and appearance settings](docs/screenshots/settings.png)
+对比图使用相同窗口及相同壁纸，开启书签背板与名称，将搜索宽度调至 620px、暗角调至 25%，用于展示效果；它们不是首次默认配置。森林仅用于报告截图，没有替换应用内默认壁纸。
 
 ### 开始使用
 
-1. 打开[在线演示](https://oicooo.github.io/DS-StartPage-X/)，或下载仓库中的 `DS起始页X_v1.1.html` 后用浏览器打开。
-2. 按 `/` 或空格聚焦搜索框，输入关键词后按 Enter 搜索；Esc 退出输入焦点。
-3. 在搜索引擎按钮上点击或滚动切换引擎。
-4. 点击搜索框后，右下角会出现设置按钮；打开设置即可选择预设、调整外观、管理壁纸与书签，并在底部切换语言。
-5. 如需作为浏览器主页，在浏览器的启动设置中填写在线演示地址。新标签页替换方式取决于浏览器及其扩展支持。
+1. 打开在线演示，或下载 DS起始页X_v1.2.html 后用浏览器直接打开。
+2. 点击搜索框，或在非输入控件区域按 / 或空格；输入后按 Enter 搜索。点击或滚动左侧引擎图标切换引擎。
+3. 点击时钟展开书签。点击搜索框后，右下角出现设置按钮，可调整预设、外观、壁纸、引擎与书签。
+4. 升级前可在旧版本导出配置，再在 v1.2 导入；导入是替换，需先检查预览。
 
-### 使用说明
-
-- 推荐使用支持 WebGL 的现代浏览器。跨域壁纸需要允许 CORS 才能用于 GPU 折射，否则自动使用兼容效果。
-- 字体、网站图标、随机壁纸以及搜索引擎会访问外部服务，因此部分功能需要联网。
-- 本地文件与在线演示的设置分别保存在各自的浏览器存储中，不会自动同步。清除站点数据会移除已保存的设置。
-- 已将作者的壁纸、19 个书签和个性化设置内置为首次打开时的默认配置；你之后保存的设置会优先使用。布局会随屏幕尺寸调整。
+保存的浏览器偏好优先于内置默认值。首次配置包含作者的 19 个书签、3 个引擎及壁纸；本地文件、不同浏览器与在线演示的存储彼此独立，不会自动同步。字体、网站图标、搜索与随机壁纸需要联网。GPU 折射依赖 WebGL 及可用于纹理的图片，跨域图片需要 CORS 支持。
 
 ## English
 
-DS StartPage X is a personal browser start page that opens directly in your browser. It brings together a clock, search, bookmarks, and wallpaper, with breathing motion, liquid glass refraction, and adjustable visual effects.
+DS StartPage X combines a clock, search, bookmarks, and wallpaper in one standalone HTML file. It supports Simplified Chinese, Traditional Chinese, and English, without an account or backend.
 
-### Features
+### New in v1.2
 
-- **Liquid glass search**: switch between classic and liquid glass presets. Adjust refraction, chromatic dispersion, blur, tint, and highlights. WebGL samples the wallpaper at floating-point coordinates so refraction follows the breathing motion continuously, with an SVG fallback.
-- **Responsive interactions**: breathing motion, focus expansion, jelly press and spring return, and volumetric light. Breathing amplitude and speed are adjustable.
-- **Search engine management**: built-in Google, Bing, and Baidu, with click and mouse-wheel selection. Add or remove engines in settings and save them locally. Use `%s` for the query in a custom search URL, for example `https://duckduckgo.com/?q=%s`.
-- **Bookmark management**: add, edit, delete, reorder by dragging, and choose images, emoji, or letter icons.
-- **Personalization**: uploaded or random wallpapers, vignette strength, clock fonts, date and seconds display, and a custom cursor with trails.
-- **Local preferences**: settings are saved in browser `localStorage`, without an account or backend.
-- **Standalone HTML**: the interface, styles, and scripts live in one HTML file. No dependencies to install and no build step.
+- **Independent appearance layers:** choose classic or liquid glass for search, the bookmark backplate, and bookmark icons. Toggle the backplate, resize layers independently, and adjust icon outlines, corner radius, and frosting.
+- **Bookmark tools:** drag to reorder; select multiple bookmarks to apply Simple Icons, Dashboard Icons, or Font Awesome Brands. Individual choices also include letters, white icons, black Lucide icons, and emoji. Unmatched sites keep their existing icons.
+- **Motion and pinning:** jelly entrance, smooth exit, shape-preserving drag previews, and animated placement. A pinned bookmark bar keeps the clock at its normal size.
+- **Contextual settings previews:** opening settings reveals bookmarks and starts with unfocused search. Controls for focused search effects switch to the relevant preview.
+- **Configuration fixes:** current-state exports after storage errors, import race protection, clickable undo, stable edit targets, and preserved bulk selection.
+- The page suppresses its default browser context menu.
 
-### Getting started
+The forest comparison above uses matching settings and wallpaper to expose how fine details bend through liquid glass. Frosting can soften those details. These are demonstration settings, not a change to the bundled defaults. See the [illustrated release notes](docs/releases/v1.2.md) for default-wallpaper comparisons, frosted glass, and bookmark tools.
 
-1. Open the [live demo](https://oicooo.github.io/DS-StartPage-X/), or download `DS起始页X_v1.1.html` and open it in your browser.
-2. Press `/` or Space to focus search. Type a query and press Enter; press Esc to leave the input.
-3. Click or scroll over the search engine button to switch engines.
-4. Focus the search box to reveal settings at the bottom right. Open settings to change the preset, appearance, wallpaper, and bookmarks, or use the language controls at the bottom.
-5. To use it as your homepage, enter the demo URL in your browser's startup settings. Replacing the new tab page depends on your browser and extension support.
+Open the live demo or download the v1.2 HTML. Click search or press / or Space outside a control, then press Enter to search. Click the clock for bookmarks; focus search to reveal settings. Export a backup from an older version and preview it before importing into v1.2. Browser preferences override bundled defaults; local files, hosted pages, and different browsers do not synchronize automatically. Network features and WebGL support vary by environment.
 
-### Notes
+## 历史版本 / Version archive
 
-- A modern browser with WebGL support is recommended. GPU refraction requires CORS-enabled cross-origin wallpapers; otherwise, the compatible effect is used.
-- Fonts, website icons, random wallpapers, and search engines use external services, so some features require an internet connection.
-- Local-file and hosted-demo preferences are stored separately and do not sync automatically. Clearing site data removes saved preferences.
-- The author’s wallpaper, 19 bookmarks, and preferences are bundled as first-run defaults. Your own saved preferences take priority. Layout adapts to the screen size.
+| 版本 / Version | 独立文件 / HTML | 更新日志 / Notes |
+| --- | --- | --- |
+| v1.2 | [HTML](./DS%E8%B5%B7%E5%A7%8B%E9%A1%B5X_v1.2.html) | [图文报告 / Illustrated notes](docs/releases/v1.2.md) |
+| v1.1 | [HTML](./DS%E8%B5%B7%E5%A7%8B%E9%A1%B5X_v1.1.html) | [更新报告 / Notes](docs/releases/v1.1.md) · [旧版帮助 / Archived guide](docs/HELP.v1.1.zh-CN.md) |
+| v1.0 | [HTML](./DS%E8%B5%B7%E5%A7%8B%E9%A1%B5X_v1.0.html) | [历史说明 / Historical notes](docs/releases/v1.0.md) |
 
-## 文件 / Files
+版本记录保存在 [CHANGELOG.md](CHANGELOG.md) 及 docs/releases/，更新时保留旧文件。Version notes are kept in CHANGELOG.md and docs/releases/ rather than replaced by newer notes.
 
-| 文件 / File | 用途 / Purpose |
-| --- | --- |
-| `DS起始页X_v1.1.html` | 独立应用 / Standalone application |
-| `index.html` | 在线演示入口 / Hosted demo entry |
-| `docs/releases/v1.1.md` | 中英双语更新报告 / Bilingual release notes |
-| `docs/screenshots/` | 实际界面截图 / Actual UI screenshots |
-
-版本 / Version: **1.1**
+森林照片 / Forest photo: [Sebastian Unrau on Unsplash](https://unsplash.com/photos/trees-on-forest-with-sun-rays-sp-p7uuT0tw), [Unsplash License](https://unsplash.com/license). [图标来源 / Icon sources](docs/ICON-SOURCES.md).
