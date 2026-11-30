@@ -1,0 +1,101 @@
+[
+  {
+    "family": "DSXClock01",
+    "label": "DSX Amarna",
+    "sourceFamily": "Amarna",
+    "source": "https://github.com/ijvanl/Amarna",
+    "local": true,
+    "originalFile": "Amarna-Light.ttf",
+    "license": "Amarna",
+    "bytes": 8544,
+    "characters": 96
+  },
+  {
+    "family": "DSXClock02",
+    "label": "DSX Josefin",
+    "sourceFamily": "Josefin Sans",
+    "source": "https://github.com/ThomasJockin/JosefinSansFont-master",
+    "local": true,
+    "originalFile": "JosefinSans-Light-5.ttf",
+    "license": "Josefin-Sans",
+    "bytes": 12584,
+    "characters": 96
+  },
+  {
+    "family": "DSXClock03",
+    "label": "DSX Asul",
+    "sourceFamily": "Asul",
+    "source": "https://github.com/google/fonts/tree/main/ofl/asul",
+    "local": true,
+    "originalFile": "Asul-Regular.ttf",
+    "license": "Asul",
+    "bytes": 9784,
+    "characters": 95
+  },
+  {
+    "family": "DSXClock04",
+    "label": "DSX Bodoni",
+    "sourceFamily": "Libre Bodoni",
+    "source": "https://github.com/googlefonts/Libre-Bodoni",
+    "local": true,
+    "originalFile": "LibreBodoni-Regular.otf",
+    "license": "Libre-Bodoni",
+    "bytes": 12096,
+    "characters": 96
+  },
+  {
+    "family": "DSXClock05",
+    "label": "DSX Typewriter",
+    "sourceFamily": "Special Elite",
+    "source": "https://github.com/google/fonts/tree/main/apache/specialelite",
+    "local": true,
+    "originalFile": "SpecialElite-Regular.ttf",
+    "license": "Special-Elite",
+    "bytes": 43592,
+    "characters": 96
+  },
+  {
+    "family": "DSXClock06",
+    "label": "DSX WenKai",
+    "sourceFamily": "霞鹜文楷",
+    "source": "https://github.com/lxgw/LxgwWenKai",
+    "local": true,
+    "originalFile": "LXGWWenKai-Light.ttf",
+    "license": "LXGW-WenKai",
+    "bytes": 16508,
+    "characters": 111
+  },
+  {
+    "family": "DSXClock07",
+    "label": "DSX Code",
+    "sourceFamily": "Google Sans Code",
+    "source": "https://github.com/googlefonts/googlesans-code",
+    "local": true,
+    "originalFile": "GoogleSansCode[MONO,wght].ttf",
+    "license": "Google-Sans-Code",
+    "bytes": 8184,
+    "characters": 96
+  },
+  {
+    "family": "DSXClock08",
+    "label": "DSX Vintage",
+    "sourceFamily": "Balthazar",
+    "source": "https://github.com/google/fonts/tree/main/ofl/balthazar",
+    "local": true,
+    "originalFile": "Balthazar-Regular.ttf",
+    "license": "Balthazar",
+    "bytes": 7600,
+    "characters": 96
+  },
+  {
+    "family": "DSXClock09",
+    "label": "DSX Digital",
+    "sourceFamily": "DSEG 7 Classic",
+    "source": "https://github.com/keshikan/DSEG",
+    "local": false,
+    "originalFile": "DSEG7Classic-Regular.ttf",
+    "license": "DSEG",
+    "bytes": 4860,
+    "characters": 68
+  }
+]

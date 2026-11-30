@@ -2,6 +2,17 @@
 
 每个正式版本保留独立报告和 HTML，更新不会覆盖旧版记录。Each release keeps its own notes and standalone HTML.
 
+## v1.3 — 2026-11-30
+
+- 新的右侧液态玻璃设置栏、九分类展开、默认“其他”、外部点击关闭与渐隐。
+- 水滴分离的保存入口、两个玻璃按钮独立按压回弹、1.5 秒随机起始 Rose Two 反馈。
+- 时钟与搜索框环绕光效，常态白光和聚焦彩虹独立开关。
+- 九款内嵌时钟字体与数字预览，总计十五款；新增字体离线可用。
+- 搜索引擎竖向拨轮、快速反向接续、名称提示；批量玻璃绘制与布局细节优化。
+- Liquid settings accordion, droplet Save controls, 1.5-second feedback, surrounding light, nine embedded fonts, engine wheel motion, and batched glass rendering.
+
+[中英图文报告 / Illustrated notes](docs/releases/v1.3.md) · [HTML](DS_StartPage_X_v1.3.html) · [帮助 / Guide](docs/HELP.zh-CN.md)
+
 ## v1.2 — 2026-11-29
 
 - 独立搜索框、书签背板与图标预设；背板开关、层级大小、名称、描边、圆角及磨砂。
