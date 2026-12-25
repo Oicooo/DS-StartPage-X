@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>起始页</title>
+    <style>
+        :root {
+            --glass-bg: rgba(28, 30, 38, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+            --text-primary: #f0f0f5;
+            --text-secondary: rgba(240, 240, 245, 0.75);
+            --accent: rgba(255, 255, 255, 0.9);
+            --radius: 22px;
+            --radius-sm: 14px;
+            --transition-fast: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-med: 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: #1a1c22;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ========== 背景层 ========== */
+        .background {
+            position: fixed;
+            inset: -20px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: blur(0px);
+            transition: filter var(--transition-slow);
+            z-index: 0;
+            will-change: filter;
+        }
+        .background.blurred {
+            filter: blur(7px) brightness(0.85);
+        }
+
+        .background-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.25);
+            transition: background var(--transition-slow);
+            z-index: 1;
+            pointer-events: none;
+        }
+        .background-overlay.dimmed {
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        /* ========== 主容器 ========== */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* ========== 时钟区域 ========== */
+        .clock-wrapper {
+            text-align: center;
+            margin-bottom: 28px;
+            cursor: pointer;
+            position: relative;
+            transition: transform var(--transition-fast);
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            border: none;
+            background: transparent;
+            padding: 8px 20px;
+            border-radius: var(--radius-sm);
+        }
+        .clock-wrapper:hover {
+            transform: scale(1.04);
+        }
+        .clock-wrapper:active {
+            transform: scale(0.97);
+        }
+
+        .clock {
+            font-size: clamp(3rem, 7vw, 5rem);
+            font-weight: 200;
+            letter-spacing: 0.06em;
+            color: var(--text-primary);
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            transition: color var(--transition-fast);
+        }
+
+        .date {
+            font-size: clamp(0.9rem, 1.6vw, 1.15rem);
+            color: var(--text-secondary);
+            letter-spacing: 0.08em;
+            margin-top: 10px;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+            font-weight: 300;
+        }
+
+        .clock-hint {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.45);
+            letter-spacing: 0.1em;
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity var(--transition-med);
+            font-weight: 300;
+        }
+        .clock-wrapper:hover .clock-hint {
+            opacity: 1;
+        }
+
+        /* ========== 书签栏 ========== */
+        .bookmarks-panel {
+            position: absolute;
+            top: calc(50% + 70px);
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: min(620px, 90vw);
+            padding: 16px 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--glass-shadow);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-med), transform var(--transition-med);
+            z-index: 20;
+        }
+        .bookmarks-panel.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .bookmark-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .bookmark-item:hover {
+            background: rgba(255, 255, 255, 0.22);
+            transform: translateY(-3px) scale(1.05);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        .bookmark-item:active {
+            transform: translateY(0) scale(0.95);
+        }
+        .bookmark-item img {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            object-fit: contain;
+            pointer-events: none;
+            transition: transform var(--transition-fast);
+        }
+        .bookmark-item:hover img {
+            transform: scale(1.1);
+        }
+        .bookmark-item .bm-name {
+            font-size: 0.55rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 3px;
+            letter-spacing: 0.02em;
+            pointer-events: none;
+            max-width: 52px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ========== 搜索框 ========== */
+        .search-box {
+            display: flex;
+            align-items: center;
+            width: min(620px, 88vw);
+            height: 58px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(1.5);
+            -webkit-backdrop-filter: blur(22px) saturate(1.5);
+            border: 1.5px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--glass-shadow);
+            padding: 0 6px 0 8px;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+                border-color var(--transition-fast), background var(--transition-fast);
+            z-index: 15;
+            position: relative;
+        }
+        .search-box:focus-within {
+            transform: scale(1.035);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.35);
+            background: rgba(28, 30, 38, 0.55);
+        }
+
+        /* 搜索引擎切换按钮（现在为下拉触发器） */
+        .engine-btn {
+            width: 48px;
+            height: 44px;
+            border-radius: 14px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-family: inherit;
+            position: relative;
+        }
+        .engine-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+            transform: scale(1.06);
+        }
+        .engine-btn:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .engine-btn img {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            object-fit: contain;
+            pointer-events: none;
+        }
+        .engine-btn .dropdown-arrow {
+            position: absolute;
+            bottom: 3px;
+            right: 3px;
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 5px solid rgba(255, 255, 255, 0.7);
+            transition: transform var(--transition-fast);
+        }
+        .engine-btn.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* 搜索引擎下拉列表 */
+        .engine-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(1.5);
+            -webkit-backdrop-filter: blur(22px) saturate(1.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: var(--glass-shadow);
+            padding: 8px;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 100;
+            min-width: 160px;
+            opacity: 0;
+            transform: translateY(-10px) scale(0.95);
+            transition: all var(--transition-fast);
+            pointer-events: none;
+        }
+        .engine-dropdown.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .engine-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: none;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: all var(--transition-fast);
+            -webkit-tap-highlight-color: transparent;
+            text-align: left;
+        }
+        .engine-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(3px);
+        }
+        .engine-option:active {
+            transform: scale(0.96);
+        }
+        .engine-option img {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            object-fit: contain;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+        .engine-option .engine-name {
+            flex: 1;
+        }
+        .engine-option .check-mark {
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 0.9rem;
+            opacity: 0;
+        }
+        .engine-option.selected .check-mark {
+            opacity: 1;
+        }
+
+        .search-input {
+            flex: 1;
+            height: 100%;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 1.05rem;
+            padding: 0 14px;
+            outline: none;
+            letter-spacing: 0.03em;
+            font-family: inherit;
+            min-width: 0;
+        }
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 0.05em;
+            font-weight: 300;
+        }
+        .search-input::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .search-btn {
+            width: 46px;
+            height: 44px;
+            border-radius: 14px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--accent);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .search-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: scale(1.06);
+        }
+        .search-btn:active {
+            transform: scale(0.9);
+            background: rgba(255, 255, 255, 0.35);
+        }
+        .search-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+
+        /* ========== 右下角设置按钮（圆形，降低透明度） ========== */
+        .settings-btn {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            z-index: 30;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .settings-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.08);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+        }
+        .settings-btn:active {
+            transform: scale(0.9);
+        }
+        .settings-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+
+        /* ========== 设置面板（整合书签编辑与背景更换） ========== */
+        .settings-panel {
+            position: fixed;
+            bottom: 90px;
+            right: 28px;
+            width: 300px;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 18px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(1.5);
+            -webkit-backdrop-filter: blur(22px) saturate(1.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--glass-shadow);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(12px) scale(0.95);
+            transition: all var(--transition-fast);
+            z-index: 29;
+            color: var(--text-primary);
+        }
+        .settings-panel.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+        .settings-section {
+            margin-bottom: 18px;
+        }
+        .settings-section:last-child {
+            margin-bottom: 0;
+        }
+        .settings-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .settings-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .settings-btn-group button {
+            flex: 1;
+            min-width: 70px;
+            padding: 9px 12px;
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-family: inherit;
+            letter-spacing: 0.04em;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            -webkit-tap-highlight-color: transparent;
+            white-space: nowrap;
+        }
+        .settings-btn-group button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+        .settings-btn-group button:active {
+            transform: scale(0.95);
+        }
+
+        /* 书签编辑区域 */
+        .bookmark-edit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 180px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            padding-right: 4px;
+        }
+        .bookmark-edit-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            border: 1px solid transparent;
+            transition: background var(--transition-fast);
+        }
+        .bookmark-edit-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .bookmark-edit-item .bm-edit-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .bookmark-edit-item .bm-delete-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 2px 6px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bookmark-edit-item .bm-delete-btn:hover {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.2);
+        }
+        .add-bookmark-form {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .add-bookmark-form input {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            outline: none;
+            font-family: inherit;
+            min-width: 0;
+        }
+        .add-bookmark-form input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .add-bookmark-form button {
+            padding: 8px 14px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all var(--transition-fast);
+            font-family: inherit;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .add-bookmark-form button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* 隐藏的文件输入 */
+        .file-input-hidden {
+            display: none;
+        }
+
+        /* 搜索状态提示 */
+        .search-status {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 18px;
+            border-radius: 20px;
+            letter-spacing: 0.06em;
+            opacity: 0;
+            transition: all var(--transition-fast);
+            z-index: 25;
+            pointer-events: none;
+            font-weight: 300;
+        }
+        .search-status.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ========== 响应式设计 ========== */
+        @media (max-width: 640px) {
+            .search-box {
+                height: 52px;
+                border-radius: 18px;
+                padding: 0 4px 0 6px;
+            }
+            .engine-btn {
+                width: 40px;
+                height: 38px;
+                border-radius: 12px;
+            }
+            .engine-btn img {
+                width: 22px;
+                height: 22px;
+            }
+            .search-btn {
+                width: 38px;
+                height: 38px;
+                border-radius: 12px;
+            }
+            .search-btn svg {
+                width: 17px;
+                height: 17px;
+            }
+            .search-input {
+                font-size: 0.95rem;
+                padding: 0 10px;
+            }
+            .bookmarks-panel {
+                gap: 7px;
+                padding: 12px 14px;
+                max-width: 94vw;
+                border-radius: 16px;
+                top: calc(50% + 60px);
+            }
+            .bookmark-item {
+                width: 48px;
+                height: 48px;
+                border-radius: 13px;
+            }
+            .bookmark-item img {
+                width: 24px;
+                height: 24px;
+            }
+            .bookmark-item .bm-name {
+                font-size: 0.5rem;
+            }
+            .settings-btn {
+                bottom: 18px;
+                right: 18px;
+                width: 46px;
+                height: 46px;
+            }
+            .settings-panel {
+                bottom: 76px;
+                right: 18px;
+                width: 260px;
+                padding: 14px;
+            }
+            .clock-wrapper {
+                margin-bottom: 20px;
+            }
+            .clock {
+                font-size: clamp(2.4rem, 8vw, 3.5rem);
+            }
+            .date {
+                font-size: 0.85rem;
+                margin-top: 6px;
+            }
+            .clock-hint {
+                font-size: 0.65rem;
+            }
+            .engine-dropdown {
+                min-width: 140px;
+                padding: 6px;
+            }
+            .engine-option {
+                padding: 8px 10px;
+                font-size: 0.82rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .search-box {
+                width: 94vw;
+                height: 48px;
+            }
+            .bookmark-item {
+                width: 42px;
+                height: 42px;
+                border-radius: 11px;
+            }
+            .bookmark-item img {
+                width: 20px;
+                height: 20px;
+            }
+            .bookmarks-panel {
+                gap: 5px;
+                padding: 10px;
+            }
+            .settings-panel {
+                width: 230px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景图片层 -->
+    <div class="background" id="background"></div>
+    <div class="background-overlay" id="bgOverlay"></div>
+
+    <!-- 主内容容器 -->
+    <div class="main-container" id="mainContainer">
+
+        <!-- 时钟（点击切换书签栏） -->
+        <button class="clock-wrapper" id="clockWrapper" title="点击切换书签栏" aria-label="切换书签栏">
+            <div class="clock" id="clockDisplay">00:00:00</div>
+            <div class="date" id="dateDisplay">----年--月--日 星期-</div>
+            <div class="clock-hint">📌 点击切换书签栏</div>
+        </button>
+
+        <!-- 书签栏 -->
+        <div class="bookmarks-panel" id="bookmarksPanel">
+            <!-- 动态生成 -->
+        </div>
+
+        <!-- 搜索框 -->
+        <div class="search-box" id="searchBox">
+            <button class="engine-btn" id="engineBtn" title="切换搜索引擎">
+                <img id="engineIcon" src="" alt="搜索引擎图标">
+                <span class="dropdown-arrow"></span>
+            </button>
+            <!-- 搜索引擎下拉列表 -->
+            <div class="engine-dropdown" id="engineDropdown"></div>
+            <input
+            type="text"
+            class="search-input"
+            id="searchInput"
+            placeholder="搜索..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="搜索输入框"
+            />
+            <button class="search-btn" id="searchBtn" title="搜索" aria-label="搜索按钮">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 右下角设置按钮（圆形） -->
+    <button class="settings-btn" id="settingsBtn" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+    </button>
+
+    <!-- 设置面板 -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-section">
+            <div class="settings-title">背景图片</div>
+            <div class="settings-btn-group">
+                <button id="uploadBgBtn">📁 上传</button>
+                <button id="randomBgBtn">🎲 随机</button>
+                <button id="resetBgBtn">🔄 重置</button>
+            </div>
+        </div>
+        <div class="settings-section">
+            <div class="settings-title">书签管理</div>
+            <div class="bookmark-edit-list" id="bookmarkEditList"></div>
+            <div class="add-bookmark-form">
+                <input type="text" id="bmNameInput" placeholder="名称" />
+                <input type="text" id="bmUrlInput" placeholder="网址" />
+                <button id="addBmBtn">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隐藏的文件输入 -->
+    <input type="file" class="file-input-hidden" id="fileInput" accept="image/*">
+
+    <!-- 搜索状态提示 -->
+    <div class="search-status" id="searchStatus"></div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ============ DOM 引用 ============
+            const background = document.getElementById('background');
+            const bgOverlay = document.getElementById('bgOverlay');
+            const clockDisplay = document.getElementById('clockDisplay');
+            const dateDisplay = document.getElementById('dateDisplay');
+            const clockWrapper = document.getElementById('clockWrapper');
+            const bookmarksPanel = document.getElementById('bookmarksPanel');
+            const searchBox = document.getElementById('searchBox');
+            const searchInput = document.getElementById('searchInput');
+            const engineBtn = document.getElementById('engineBtn');
+            const engineDropdown = document.getElementById('engineDropdown');
+            const engineIcon = document.getElementById('engineIcon');
+            const searchBtn = document.getElementById('searchBtn');
+            const settingsBtn = document.getElementById('settingsBtn');
+            const settingsPanel = document.getElementById('settingsPanel');
+            const uploadBgBtn = document.getElementById('uploadBgBtn');
+            const randomBgBtn = document.getElementById('randomBgBtn');
+            const resetBgBtn = document.getElementById('resetBgBtn');
+            const fileInput = document.getElementById('fileInput');
+            const searchStatus = document.getElementById('searchStatus');
+            const bookmarkEditList = document.getElementById('bookmarkEditList');
+            const bmNameInput = document.getElementById('bmNameInput');
+            const bmUrlInput = document.getElementById('bmUrlInput');
+            const addBmBtn = document.getElementById('addBmBtn');
+
+            // ============ 搜索引擎配置 ============
+            const engines = [
+                { name: 'Google', url: 'https://www.google.com/search?q=', icon: 'https://www.google.com/favicon.ico' },
+                { name: 'Bing', url: 'https://www.bing.com/search?q=', icon: 'https://www.bing.com/favicon.ico' },
+                { name: '百度', url: 'https://www.baidu.com/s?wd=', icon: 'https://www.baidu.com/favicon.ico' }
+            ];
+            let currentEngineIndex = 0;
+
+            // ============ 书签存储 ============
+            const bookmarkStorageKey = 'customBookmarks';
+            const defaultBookmarks = [
+                { name: 'GitHub', url: 'https://github.com' },
+                { name: 'YouTube', url: 'https://youtube.com' },
+                { name: 'Bilibili', url: 'https://bilibili.com' },
+                { name: '知乎', url: 'https://zhihu.com' },
+                { name: '微博', url: 'https://weibo.com' },
+                { name: 'Twitter', url: 'https://twitter.com' },
+                { name: 'Reddit', url: 'https://reddit.com' },
+                { name: 'Gmail', url: 'https://mail.google.com' }
+            ];
+
+            function getBookmarks() {
+                try {
+                    const stored = localStorage.getItem(bookmarkStorageKey);
+                    if (stored) {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) return parsed;
+                    }
+                } catch (e) {
+                    console.warn('读取书签失败', e);
+                }
+                return [...defaultBookmarks];
+            }
+
+            function saveBookmarks(bookmarks) {
+                try {
+                    localStorage.setItem(bookmarkStorageKey, JSON.stringify(bookmarks));
+                } catch (e) {
+                    console.warn('保存书签失败', e);
+                }
+            }
+
+            let bookmarks = getBookmarks();
+
+            // ============ 工具函数 ============
+            function getFaviconUrl(url, size = 64) {
+                try {
+                    const domain = new URL(url).hostname;
+                    return `https://www.google.com/s2/favicons?domain=${domain}&sz=${size}`;
+                } catch (e) {
+                    return `https://www.google.com/s2/favicons?domain=google.com&sz=${size}`;
+                }
+            }
+
+            function formatTime(date) {
+                const h = String(date.getHours()).padStart(2, '0');
+                const m = String(date.getMinutes()).padStart(2, '0');
+                const s = String(date.getSeconds()).padStart(2, '0');
+                return `${h}:${m}:${s}`;
+            }
+
+            function formatDate(date) {
+                const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+                const y = date.getFullYear();
+                const mo = date.getMonth() + 1;
+                const d = date.getDate();
+                const w = weekdays[date.getDay()];
+                return `${y}年${mo}月${d}日 星期${w}`;
+            }
+
+            function showStatus(message, duration = 1800) {
+                searchStatus.textContent = message;
+                searchStatus.classList.add('show');
+                clearTimeout(searchStatus._timeout);
+                searchStatus._timeout = setTimeout(() => {
+                    searchStatus.classList.remove('show');
+                }, duration);
+            }
+
+            // ============ 时钟更新 ============
+            function updateClock() {
+                const now = new Date();
+                clockDisplay.textContent = formatTime(now);
+                dateDisplay.textContent = formatDate(now);
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // ============ 书签渲染 ============
+            function renderBookmarks() {
+                bookmarksPanel.innerHTML = '';
+                bookmarks.forEach(bm => {
+                    const link = document.createElement('a');
+                    link.className = 'bookmark-item';
+                    link.href = bm.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.title = bm.name;
+                    link.setAttribute('aria-label', bm.name);
+
+                    const img = document.createElement('img');
+                    img.src = getFaviconUrl(bm.url);
+                    img.alt = bm.name;
+                    img.loading = 'lazy';
+                    img.onerror = function() {
+                        this.style.display = 'none';
+                        const fallback = document.createElement('span');
+                        fallback.textContent = bm.name.charAt(0);
+                        fallback.style.cssText =
+                            'font-size:1.3rem;font-weight:600;color:rgba(255,255,255,0.85);pointer-events:none;';
+                        if (!this.nextElementSibling) {
+                            this.parentElement.appendChild(fallback);
+                        }
+                    };
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'bm-name';
+                    nameSpan.textContent = bm.name;
+
+                    link.appendChild(img);
+                    link.appendChild(nameSpan);
+                    bookmarksPanel.appendChild(link);
+                });
+            }
+
+            function renderBookmarkEditList() {
+                bookmarkEditList.innerHTML = '';
+                if (bookmarks.length === 0) {
+                    bookmarkEditList.innerHTML = '<div style="color:rgba(255,255,255,0.5);font-size:0.8rem;text-align:center;padding:10px;">暂无书签</div>';
+                    return;
+                }
+                bookmarks.forEach((bm, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'bookmark-edit-item';
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'bm-edit-name';
+                    nameSpan.textContent = bm.name;
+                    nameSpan.title = bm.url;
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'bm-delete-btn';
+                    deleteBtn.innerHTML = '✕';
+                    deleteBtn.title = '删除书签';
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        bookmarks.splice(index, 1);
+                        saveBookmarks(bookmarks);
+                        renderBookmarks();
+                        renderBookmarkEditList();
+                        showStatus(`已删除书签「${bm.name}」`, 1200);
+                    });
+
+                    div.appendChild(nameSpan);
+                    div.appendChild(deleteBtn);
+                    bookmarkEditList.appendChild(div);
+                });
+            }
+
+            // 初始化书签
+            renderBookmarks();
+            renderBookmarkEditList();
+
+            // ============ 书签栏切换 ============
+            let bookmarksVisible = false;
+            function toggleBookmarks(forceState) {
+                bookmarksVisible = (forceState !== undefined) ? forceState : !bookmarksVisible;
+                if (bookmarksVisible) {
+                    bookmarksPanel.classList.add('active');
+                    clockWrapper.setAttribute('aria-expanded', 'true');
+                } else {
+                    bookmarksPanel.classList.remove('active');
+                    clockWrapper.setAttribute('aria-expanded', 'false');
+                }
+            }
+
+            clockWrapper.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleBookmarks();
+            });
+
+            // ============ 搜索引擎下拉 ============
+            function renderEngineDropdown() {
+                engineDropdown.innerHTML = '';
+                engines.forEach((engine, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'engine-option' + (index === currentEngineIndex ? ' selected' : '');
+                    btn.innerHTML = `
+                        <img src="${engine.icon}" alt="${engine.name}" onerror="this.src='https://www.google.com/favicon.ico'">
+                        <span class="engine-name">${engine.name}</span>
+                        <span class="check-mark">✓</span>
+                    `;
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        currentEngineIndex = index;
+                        updateEngineIcon();
+                        renderEngineDropdown();
+                        engineDropdown.classList.remove('active');
+                        engineBtn.classList.remove('active');
+                        showStatus(`已切换至 ${engine.name}`, 1200);
+                        searchInput.focus();
+                    });
+                    engineDropdown.appendChild(btn);
+                });
+            }
+
+            function updateEngineIcon() {
+                const engine = engines[currentEngineIndex];
+                engineIcon.src = engine.icon;
+                engineIcon.alt = engine.name;
+                engineIcon.onerror = function() {
+                    this.src = 'https://www.google.com/favicon.ico';
+                };
+            }
+
+            engineBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isActive = engineDropdown.classList.contains('active');
+                engineDropdown.classList.toggle('active', !isActive);
+                engineBtn.classList.toggle('active', !isActive);
+                if (!isActive) {
+                    // 渲染下拉列表（确保最新状态）
+                    renderEngineDropdown();
+                }
+            });
+
+            // 点击外部关闭下拉
+            document.addEventListener('click', (e) => {
+                if (!searchBox.contains(e.target)) {
+                    engineDropdown.classList.remove('active');
+                    engineBtn.classList.remove('active');
+                }
+                if (!settingsPanel.contains(e.target) && !settingsBtn.contains(e.target)) {
+                    settingsPanel.classList.remove('active');
+                }
+            });
+
+            // 初始化引擎
+            renderEngineDropdown();
+            updateEngineIcon();
+
+            // ============ 搜索功能 ============
+            function performSearch() {
+                const query = searchInput.value.trim();
+                if (!query) {
+                    showStatus('⚠️ 请输入搜索内容', 1500);
+                    searchInput.focus();
+                    return;
+                }
+                const engine = engines[currentEngineIndex];
+                const searchUrl = engine.url + encodeURIComponent(query);
+                window.open(searchUrl, '_blank');
+            }
+
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    performSearch();
+                }
+                if (e.key === 'Escape') {
+                    searchInput.blur();
+                    engineDropdown.classList.remove('active');
+                    engineBtn.classList.remove('active');
+                }
+            });
+
+            // 聚焦/失焦背景模糊
+            searchInput.addEventListener('focus', () => {
+                background.classList.add('blurred');
+                bgOverlay.classList.add('dimmed');
+            });
+            searchInput.addEventListener('blur', () => {
+                background.classList.remove('blurred');
+                bgOverlay.classList.remove('dimmed');
+            });
+
+            // 快捷键
+            document.addEventListener('keydown', (e) => {
+                if (e.key === '/' && document.activeElement !== searchInput &&
+                    document.activeElement?.tagName !== 'INPUT' &&
+                    document.activeElement?.tagName !== 'TEXTAREA') {
+                    e.preventDefault();
+                    searchInput.focus();
+                    searchInput.select();
+                }
+                if (e.key === 'Escape') {
+                    if (bookmarksVisible) toggleBookmarks(false);
+                    if (settingsPanel.classList.contains('active')) settingsPanel.classList.remove('active');
+                    engineDropdown.classList.remove('active');
+                    engineBtn.classList.remove('active');
+                }
+            });
+
+            // ============ 背景管理 ============
+            const bgKey = 'customBackground';
+            const defaultBgUrl = 'https://picsum.photos/1920/1080?random=default';
+
+            function applyBackground(url) {
+                if (!url) return;
+                const img = new Image();
+                img.onload = function() {
+                    background.style.backgroundImage = `url("${url}")`;
+                };
+                img.onerror = function() {
+                    if (url !== defaultBgUrl) {
+                        background.style.backgroundImage = `url("${defaultBgUrl}")`;
+                    }
+                };
+                img.src = url;
+            }
+
+            function loadSavedBackground() {
+                try {
+                    const saved = localStorage.getItem(bgKey);
+                    if (saved) {
+                        if (saved.startsWith('data:') || saved.startsWith('http')) {
+                            applyBackground(saved);
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('无法读取背景存储', e);
+                }
+                applyBackground(defaultBgUrl);
+            }
+
+            function saveBackground(url) {
+                try {
+                    if (url.startsWith('data:') && url.length > 4 * 1024 * 1024) {
+                        console.warn('图片太大，不保存');
+                        return;
+                    }
+                    localStorage.setItem(bgKey, url);
+                } catch (e) {
+                    console.warn('保存背景失败', e);
+                }
+            }
+
+            function setRandomBackground() {
+                const randomUrl = `https://picsum.photos/1920/1080?random=${Date.now()}`;
+                applyBackground(randomUrl);
+                saveBackground(randomUrl);
+                showStatus('🎲 已更换随机背景', 1500);
+            }
+
+            function resetBackground() {
+                localStorage.removeItem(bgKey);
+                applyBackground(defaultBgUrl);
+                showStatus('🔄 已恢复默认背景', 1500);
+            }
+
+            function handleFileUpload(file) {
+                if (!file || !file.type.startsWith('image/')) {
+                    showStatus('⚠️ 请选择图片文件', 1500);
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const dataUrl = e.target.result;
+                    applyBackground(dataUrl);
+                    saveBackground(dataUrl);
+                    showStatus('📁 已更换为自定义背景', 1500);
+                };
+                reader.onerror = function() {
+                    showStatus('❌ 文件读取失败', 1500);
+                };
+                reader.readAsDataURL(file);
+            }
+
+            // 设置按钮与面板
+            let settingsVisible = false;
+            function toggleSettings(forceState) {
+                settingsVisible = (forceState !== undefined) ? forceState : !settingsVisible;
+                settingsPanel.classList.toggle('active', settingsVisible);
+                settingsBtn.setAttribute('aria-expanded', String(settingsVisible));
+            }
+
+            settingsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleSettings();
+            });
+
+            uploadBgBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            randomBgBtn.addEventListener('click', () => {
+                setRandomBackground();
+            });
+            resetBgBtn.addEventListener('click', () => {
+                resetBackground();
+            });
+
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files && fileInput.files[0]) {
+                    handleFileUpload(fileInput.files[0]);
+                    fileInput.value = '';
+                }
+            });
+
+            // 添加书签
+            addBmBtn.addEventListener('click', () => {
+                const name = bmNameInput.value.trim();
+                const url = bmUrlInput.value.trim();
+                if (!name || !url) {
+                    showStatus('⚠️ 请填写名称和网址', 1500);
+                    return;
+                }
+                // 简单检查URL是否包含协议
+                let finalUrl = url;
+                if (!/^https?:\/\//i.test(finalUrl)) {
+                    finalUrl = 'https://' + finalUrl;
+                }
+                bookmarks.push({ name, url: finalUrl });
+                saveBookmarks(bookmarks);
+                renderBookmarks();
+                renderBookmarkEditList();
+                bmNameInput.value = '';
+                bmUrlInput.value = '';
+                showStatus(`✅ 已添加书签「${name}」`, 1500);
+            });
+
+            // 初始化背景
+            loadSavedBackground();
+
+            // 移动端优化
+            document.addEventListener('dblclick', (e) => {
+                if (e.target.closest('.search-box') || e.target.closest('.clock-wrapper') ||
+                    e.target.closest('.bookmarks-panel') || e.target.closest('.settings-btn') ||
+                    e.target.closest('.settings-panel') || e.target.closest('.engine-dropdown')) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            document.querySelectorAll('.search-box, .clock-wrapper, .bookmark-item, .settings-btn, .settings-panel button, .engine-dropdown')
+                .forEach(el => {
+                    el.addEventListener('contextmenu', (e) => e.preventDefault());
+                });
+
+            console.log('✅ 起始页加载完成');
+            console.log('快捷键: "/" 聚焦搜索 | "Esc" 关闭面板 | "Enter" 搜索');
+        })();
+    </script>
+</body>
+</html>

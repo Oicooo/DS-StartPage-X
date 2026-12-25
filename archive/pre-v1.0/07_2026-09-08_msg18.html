@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>起始页</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg: rgba(28, 30, 38, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+            --text-primary: #f0f0f5;
+            --text-secondary: rgba(240, 240, 245, 0.75);
+            --accent: rgba(255, 255, 255, 0.9);
+            --search-width: 620px;
+            --search-height: 58px;
+            --search-radius: 22px;
+            --vignette-opacity: 0.25;
+            --breathe-duration: 3s;
+            --breathe-amplitude: 6px;
+            --font-clock: 'Quicksand', 'Varela Round', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --transition-smooth: 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            --glow-x: 50%;
+            --glow-y: 50%;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            height: 100vh; width: 100vw; overflow: hidden; background: #1a1c22;
+            user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+        .background {
+            position: fixed; inset: -20px; background-size: cover; background-position: center;
+            background-repeat: no-repeat; transition: filter 0.6s ease; z-index: 0;
+        }
+        .background.blurred { filter: blur(7px) brightness(0.85); }
+        .vignette-overlay {
+            position: fixed; inset: 0;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,var(--vignette-opacity)) 100%);
+            pointer-events: none; z-index: 1; transition: background 0.5s ease;
+        }
+        .background-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0); transition: background 0.5s ease;
+            z-index: 1; pointer-events: none;
+        }
+        .background-overlay.dimmed { background: rgba(0,0,0,0.45); }
+        .main-container { position: relative; height: 100vh; width: 100vw; z-index: 10; }
+
+        /* 时钟 */
+        .clock-wrapper {
+            position: absolute; bottom: calc(50% + 110px); left: 50%;
+            transform: translateX(-50%); text-align: center; cursor: pointer;
+            background: transparent; border: none; outline: none; -webkit-tap-highlight-color: transparent;
+            padding: 8px 20px; border-radius: 16px; z-index: 5;
+            animation: breathe-clock var(--breathe-duration) ease-in-out infinite;
+            transition: transform 0.3s ease;
+        }
+        .clock-wrapper:hover { animation-play-state: paused; transform: translateX(-50%) scale(1.04); }
+        .clock-wrapper:active { transform: translateX(-50%) scale(0.97); }
+        .clock {
+            font-family: var(--font-clock); font-size: clamp(3rem, 7vw, 5rem); font-weight: 300;
+            letter-spacing: 0.04em; color: var(--text-primary);
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.6), 0 0 40px rgba(0,0,0,0.4);
+            line-height: 1; font-variant-numeric: tabular-nums;
+        }
+        .date {
+            font-size: clamp(0.9rem, 1.6vw, 1.15rem); color: var(--text-secondary);
+            letter-spacing: 0.08em; margin-top: 8px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.6), 0 0 10px rgba(0,0,0,0.4);
+            font-weight: 300; font-family: var(--font-clock);
+        }
+
+        /* 书签栏 */
+        .bookmarks-panel {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 16px;
+            max-width: min(680px, 92vw); padding: 16px 20px;
+            background: var(--glass-bg); backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1px solid var(--glass-border); border-radius: 20px; box-shadow: var(--glass-shadow);
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease, transform 0.4s ease; z-index: 30;
+        }
+        .bookmarks-panel.active { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+        .bookmark-item {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            background: transparent; border: none; cursor: pointer; text-decoration: none;
+            transition: transform 0.25s ease; -webkit-tap-highlight-color: transparent; flex-shrink: 0;
+        }
+        .bookmark-item:hover { transform: translateY(-4px); }
+        .bookmark-icon {
+            width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center;
+            transition: all 0.25s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .bookmark-item:hover .bookmark-icon { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.3); }
+        .bookmark-icon img { width: 26px; height: 26px; border-radius: 6px; object-fit: contain; pointer-events: none; }
+        .bookmark-name {
+            font-size: 0.7rem; color: rgba(255,255,255,0.85); text-align: center; max-width: 72px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+        }
+
+        /* 搜索框 */
+        .search-box {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            display: flex; align-items: center; width: var(--search-width); height: var(--search-height);
+            max-width: 92vw; background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+            border: 1.5px solid var(--glass-border); border-radius: var(--search-radius);
+            box-shadow: var(--glass-shadow); padding: 0 6px 0 8px;
+            transition: transform var(--transition-smooth), box-shadow 0.5s ease, border-color 0.5s ease, background 0.5s ease,
+                        width 0.4s cubic-bezier(0.22, 1, 0.36, 1), height 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.3s ease;
+            z-index: 15;
+            animation: breathe-search var(--breathe-duration) ease-in-out infinite;
+            isolation: isolate;
+        }
+        /* 光晕层 */
+        .search-box::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: inherit;
+            background: radial-gradient(
+                circle at var(--glow-x) var(--glow-y),
+                rgba(255, 255, 255, 0.45) 0%,
+                rgba(255, 255, 255, 0.15) 35%,
+                rgba(255, 255, 255, 0.05) 55%,
+                transparent 75%
+            );
+            pointer-events: none;
+            z-index: -2;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .search-box:hover::before {
+            opacity: 1;
+        }
+
+        /* 悬停：加长4%，加高4% */
+        .search-box:hover:not(:focus-within):not(.lifted) {
+            animation-play-state: paused;
+            width: calc(var(--search-width) * 1.04);
+            height: calc(var(--search-height) * 1.04);
+        }
+        /* 聚焦/空格拉起：加长10%，加高7% */
+        .search-box:focus-within, .search-box.lifted {
+            animation: none;
+            width: calc(var(--search-width) * 1.10);
+            height: calc(var(--search-height) * 1.07);
+            box-shadow: 0 14px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.35);
+            background: rgba(28,30,38,0.55);
+        }
+
+        @keyframes breathe-search {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+            50% { transform: translate(-50%, -50%) translateY(calc(-1 * var(--breathe-amplitude))); }
+        }
+        @keyframes breathe-clock {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(calc(-1 * var(--breathe-amplitude))); }
+        }
+
+        /* 按钮默认隐藏，聚焦搜索框后显示 */
+        .engine-btn, .search-btn, .settings-btn { opacity: 0; pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease, background 0.3s ease; }
+        body.search-focused .engine-btn, body.search-focused .search-btn, body.search-focused .settings-btn { opacity: 1; pointer-events: auto; }
+
+        .engine-btn {
+            width: 44px; height: calc(var(--search-height) - 14px); min-height: 36px;
+            border-radius: calc(var(--search-radius) * 0.6); border: none;
+            background: rgba(255,255,255,0.1); color: var(--accent); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent; font-family: inherit; position: relative;
+        }
+        .engine-btn:hover { background: rgba(255,255,255,0.22); }
+        .engine-btn img { width: 24px; height: 24px; border-radius: 6px; object-fit: contain; pointer-events: none; }
+        .engine-btn .dropdown-arrow {
+            position: absolute; bottom: 2px; right: 2px; width: 0; height: 0;
+            border-left: 3px solid transparent; border-right: 3px solid transparent;
+            border-top: 4px solid rgba(255,255,255,0.7); transition: transform 0.3s ease;
+        }
+        .engine-btn.active .dropdown-arrow { transform: rotate(180deg); }
+        .engine-dropdown {
+            position: absolute; top: calc(100% + 10px); left: 0;
+            background: var(--glass-bg); backdrop-filter: blur(22px) saturate(1.5);
+            -webkit-backdrop-filter: blur(22px) saturate(1.5);
+            border: 1px solid var(--glass-border); border-radius: 16px; box-shadow: var(--glass-shadow);
+            padding: 8px; display: none; flex-direction: column; gap: 6px; z-index: 100;
+            min-width: 160px; opacity: 0; transform: translateY(-10px) scale(0.95);
+            transition: all 0.3s ease; pointer-events: none;
+        }
+        .engine-dropdown.active { display: flex; opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+        .engine-option {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none;
+            background: rgba(255,255,255,0.06); color: var(--text-primary); border-radius: 10px;
+            cursor: pointer; font-size: 0.9rem; font-family: inherit; transition: all 0.25s ease;
+            text-align: left;
+        }
+        .engine-option:hover { background: rgba(255,255,255,0.2); }
+        .engine-option img { width: 20px; height: 20px; border-radius: 4px; object-fit: contain; }
+        .engine-option .check-mark { color: #4caf50; font-weight: bold; opacity: 0; }
+        .engine-option.selected .check-mark { opacity: 1; }
+
+        /* 搜索输入框 */
+        .search-input {
+            flex: 1; height: 100%; border: none; background: transparent; color: var(--text-primary);
+            font-size: 1.05rem; padding: 0 14px; outline: none; letter-spacing: 0.03em;
+            font-family: inherit; min-width: 0; text-align: center;
+        }
+        .search-input::placeholder {
+            color: rgba(255,255,255,0.5); text-align: center; letter-spacing: 0.15em;
+        }
+
+        .search-btn {
+            width: 44px; height: calc(var(--search-height) - 14px); min-height: 36px;
+            border-radius: calc(var(--search-radius) * 0.6); border: none;
+            background: rgba(255,255,255,0.15); color: var(--accent); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .search-btn:hover { background: rgba(255,255,255,0.28); }
+        .search-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* 设置按钮 */
+        .settings-btn {
+            position: fixed; bottom: 28px; right: 28px; width: 48px; height: 48px; border-radius: 50%;
+            background: rgba(255,255,255,0.12); backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4); border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25); color: var(--text-primary); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; z-index: 50;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .settings-btn:hover { background: rgba(255,255,255,0.22); transform: scale(1.05); }
+        .settings-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* 设置面板 */
+        .settings-panel {
+            position: fixed; bottom: 90px; right: 28px; width: 300px; max-height: 70vh; overflow-y: auto;
+            padding: 18px; background: var(--glass-bg); backdrop-filter: blur(22px) saturate(1.5);
+            -webkit-backdrop-filter: blur(22px) saturate(1.5); border: 1px solid var(--glass-border);
+            border-radius: 20px; box-shadow: var(--glass-shadow); opacity: 0; pointer-events: none;
+            transform: translateY(12px) scale(0.95); transition: all 0.3s ease; z-index: 49; color: var(--text-primary);
+        }
+        .settings-panel.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+        .settings-section { margin-bottom: 16px; }
+        .settings-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.6); margin-bottom: 10px; font-weight: 500; }
+        .setting-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .setting-label { font-size: 0.9rem; color: var(--text-secondary); }
+        .toggle-switch { position: relative; width: 40px; height: 22px; cursor: pointer; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; inset: 0; background: rgba(255,255,255,0.2); border-radius: 20px; transition: background 0.3s ease; }
+        .toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 2px; bottom: 2px; background: white; border-radius: 50%; transition: transform 0.3s ease; }
+        .toggle-switch input:checked + .toggle-slider { background: #4caf50; }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+        .range-slider { flex: 1; margin-left: 12px; accent-color: #4caf50; cursor: pointer; }
+        .range-value { min-width: 40px; text-align: right; font-size: 0.85rem; color: var(--text-secondary); }
+        .settings-btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+        .settings-btn-group button {
+            flex: 1; min-width: 70px; padding: 9px 12px; border: none; background: rgba(255,255,255,0.08);
+            color: var(--text-primary); border-radius: 10px; cursor: pointer; font-size: 0.82rem; font-family: inherit;
+            transition: all 0.25s ease; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .settings-btn-group button:hover { background: rgba(255,255,255,0.2); }
+        .bookmark-edit-list { display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; margin-bottom: 10px; }
+        .bookmark-edit-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 0.85rem; }
+        .bm-delete-btn { background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 1rem; }
+        .add-bookmark-form { display: flex; gap: 6px; }
+        .add-bookmark-form input { flex: 1; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); border-radius: 8px; color: var(--text-primary); font-size: 0.8rem; outline: none; }
+        .add-bookmark-form button { padding: 8px 14px; border: none; background: rgba(255,255,255,0.15); color: white; border-radius: 8px; cursor: pointer; font-size: 0.8rem; }
+        .file-input-hidden { display: none; }
+        .search-status {
+            position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+            font-size: 0.8rem; color: rgba(255,255,255,0.7); background: rgba(0,0,0,0.5); padding: 8px 18px;
+            border-radius: 20px; opacity: 0; transition: all 0.3s ease; z-index: 60; pointer-events: none;
+        }
+        .search-status.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 640px) {
+            .clock-wrapper { bottom: calc(50% + 95px); }
+            .clock { font-size: clamp(2.2rem, 8vw, 3.2rem); }
+            .date { font-size: 0.85rem; }
+            .bookmarks-panel { bottom: 20px; gap: 10px; padding: 12px; }
+            .bookmark-icon { width: 42px; height: 42px; border-radius: 12px; }
+            .bookmark-icon img { width: 22px; height: 22px; }
+            .bookmark-name { font-size: 0.6rem; }
+            .settings-btn { bottom: 18px; right: 18px; width: 42px; height: 42px; }
+            .settings-panel { bottom: 70px; right: 18px; width: 260px; }
+            .search-box { width: 90vw; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+    <div class="vignette-overlay" id="vignetteOverlay"></div>
+    <div class="background-overlay" id="bgOverlay"></div>
+
+    <div class="main-container" id="mainContainer">
+        <button class="clock-wrapper" id="clockWrapper" aria-label="时钟">
+            <div class="clock" id="clockDisplay">00:00:00</div>
+            <div class="date" id="dateDisplay">----年--月--日 星期-</div>
+        </button>
+
+        <div class="bookmarks-panel" id="bookmarksPanel"></div>
+
+        <div class="search-box" id="searchBox">
+            <button class="engine-btn" id="engineBtn" title="切换搜索引擎">
+                <img id="engineIcon" src="" alt="引擎图标">
+                <span class="dropdown-arrow"></span>
+            </button>
+            <div class="engine-dropdown" id="engineDropdown"></div>
+            <input type="text" class="search-input" id="searchInput" placeholder="SEARCH" autocomplete="off" spellcheck="false">
+            <button class="search-btn" id="searchBtn" title="搜索">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+            </button>
+        </div>
+    </div>
+
+    <button class="settings-btn" id="settingsBtn" title="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
+
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-section">
+            <div class="settings-title">显示选项</div>
+            <div class="setting-row">
+                <span class="setting-label">显示秒数</span>
+                <label class="toggle-switch"><input type="checkbox" id="showSecondsToggle" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">暗角强度</span>
+                <input type="range" class="range-slider" id="vignetteRange" min="0" max="100" value="25">
+                <span class="range-value" id="vignetteValue">25%</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">搜索框大小</span>
+                <input type="range" class="range-slider" id="searchWidthRange" min="400" max="900" value="620" step="10">
+                <span class="range-value" id="searchWidthValue">620px</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">搜索框圆角</span>
+                <input type="range" class="range-slider" id="searchRadiusRange" min="10" max="40" value="22" step="1">
+                <span class="range-value" id="searchRadiusValue">22px</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">呼吸强度</span>
+                <input type="range" class="range-slider" id="breatheRange" min="0" max="100" value="50" step="1">
+                <span class="range-value" id="breatheValue">50%</span>
+            </div>
+        </div>
+        <div class="settings-section">
+            <div class="settings-title">背景图片</div>
+            <div class="settings-btn-group">
+                <button id="uploadBgBtn">📁 上传</button>
+                <button id="randomBgBtn">🎲 随机</button>
+                <button id="resetBgBtn">🔄 重置</button>
+            </div>
+        </div>
+        <div class="settings-section">
+            <div class="settings-title">书签管理</div>
+            <div class="bookmark-edit-list" id="bookmarkEditList"></div>
+            <div class="add-bookmark-form">
+                <input type="text" id="bmNameInput" placeholder="名称">
+                <input type="text" id="bmUrlInput" placeholder="网址">
+                <button id="addBmBtn">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" class="file-input-hidden" id="fileInput" accept="image/*">
+    <div class="search-status" id="searchStatus"></div>
+
+    <script>
+        (function() {
+            const $ = id => document.getElementById(id);
+            const background = $('background');
+            const bgOverlay = $('bgOverlay');
+            const vignetteOverlay = $('vignetteOverlay');
+            const clockDisplay = $('clockDisplay');
+            const dateDisplay = $('dateDisplay');
+            const clockWrapper = $('clockWrapper');
+            const bookmarksPanel = $('bookmarksPanel');
+            const searchBox = $('searchBox');
+            const searchInput = $('searchInput');
+            const engineBtn = $('engineBtn');
+            const engineDropdown = $('engineDropdown');
+            const engineIcon = $('engineIcon');
+            const searchBtn = $('searchBtn');
+            const settingsBtn = $('settingsBtn');
+            const settingsPanel = $('settingsPanel');
+            const showSecondsToggle = $('showSecondsToggle');
+            const vignetteRange = $('vignetteRange');
+            const vignetteValue = $('vignetteValue');
+            const searchWidthRange = $('searchWidthRange');
+            const searchWidthValue = $('searchWidthValue');
+            const searchRadiusRange = $('searchRadiusRange');
+            const searchRadiusValue = $('searchRadiusValue');
+            const breatheRange = $('breatheRange');
+            const breatheValue = $('breatheValue');
+            const bookmarkEditList = $('bookmarkEditList');
+            const bmNameInput = $('bmNameInput');
+            const bmUrlInput = $('bmUrlInput');
+            const addBmBtn = $('addBmBtn');
+            const fileInput = $('fileInput');
+            const searchStatus = $('searchStatus');
+
+            const engines = [
+                { name: 'Google', url: 'https://www.google.com/search?q=', icon: 'https://www.google.com/favicon.ico' },
+                { name: 'Bing', url: 'https://www.bing.com/search?q=', icon: 'https://www.bing.com/favicon.ico' },
+                { name: '百度', url: 'https://www.baidu.com/s?wd=', icon: 'https://www.baidu.com/favicon.ico' }
+            ];
+            let currentEngineIndex = 0;
+            const bookmarkStorageKey = 'customBookmarks';
+            const defaultBookmarks = [
+                { name: 'GitHub', url: 'https://github.com' },
+                { name: 'YouTube', url: 'https://youtube.com' },
+                { name: 'Bilibili', url: 'https://bilibili.com' },
+                { name: '知乎', url: 'https://zhihu.com' },
+                { name: '微博', url: 'https://weibo.com' },
+                { name: 'Twitter', url: 'https://twitter.com' },
+                { name: 'Reddit', url: 'https://reddit.com' },
+                { name: 'Gmail', url: 'https://mail.google.com' }
+            ];
+            let bookmarks = getBookmarks();
+            let showSeconds = true;
+            let spaceActivated = false;
+
+            function getBookmarks() {
+                try {
+                    const stored = localStorage.getItem(bookmarkStorageKey);
+                    if (stored) {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) return parsed;
+                    }
+                } catch(e) {}
+                return [...defaultBookmarks];
+            }
+            function saveBookmarks() {
+                try { localStorage.setItem(bookmarkStorageKey, JSON.stringify(bookmarks)); } catch(e) {}
+            }
+            function getFaviconUrl(url, size=64) {
+                try { return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=${size}`; }
+                catch(e) { return `https://www.google.com/s2/favicons?domain=google.com&sz=${size}`; }
+            }
+            function formatTime(date, withSeconds=true) {
+                const h = String(date.getHours()).padStart(2,'0');
+                const m = String(date.getMinutes()).padStart(2,'0');
+                return withSeconds ? `${h}:${m}:${String(date.getSeconds()).padStart(2,'0')}` : `${h}:${m}`;
+            }
+            function formatDate(date) {
+                const weekdays = ['日','一','二','三','四','五','六'];
+                return `${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日 星期${weekdays[date.getDay()]}`;
+            }
+            function showStatus(msg, duration=1800) {
+                searchStatus.textContent = msg;
+                searchStatus.classList.add('show');
+                clearTimeout(searchStatus._timeout);
+                searchStatus._timeout = setTimeout(() => searchStatus.classList.remove('show'), duration);
+            }
+
+            function updateClock() {
+                const now = new Date();
+                clockDisplay.textContent = formatTime(now, showSeconds);
+                dateDisplay.textContent = formatDate(now);
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            function renderBookmarks() {
+                bookmarksPanel.innerHTML = '';
+                bookmarks.forEach(bm => {
+                    const link = document.createElement('a');
+                    link.className = 'bookmark-item';
+                    link.href = bm.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.title = bm.name;
+                    const iconBox = document.createElement('div');
+                    iconBox.className = 'bookmark-icon';
+                    const img = document.createElement('img');
+                    img.src = getFaviconUrl(bm.url);
+                    img.alt = bm.name;
+                    img.onerror = function() {
+                        this.style.display = 'none';
+                        const span = document.createElement('span');
+                        span.textContent = bm.name.charAt(0);
+                        span.style.fontSize = '1.2rem';
+                        span.style.color = 'white';
+                        iconBox.appendChild(span);
+                    };
+                    iconBox.appendChild(img);
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'bookmark-name';
+                    nameSpan.textContent = bm.name;
+                    link.appendChild(iconBox);
+                    link.appendChild(nameSpan);
+                    bookmarksPanel.appendChild(link);
+                });
+            }
+            function renderBookmarkEditList() {
+                bookmarkEditList.innerHTML = '';
+                if (bookmarks.length === 0) {
+                    bookmarkEditList.innerHTML = '<div style="color:rgba(255,255,255,0.5);text-align:center;padding:10px;">暂无书签</div>';
+                    return;
+                }
+                bookmarks.forEach((bm, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'bookmark-edit-item';
+                    const nameSpan = document.createElement('span');
+                    nameSpan.style.flex = '1';
+                    nameSpan.textContent = bm.name;
+                    nameSpan.title = bm.url;
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'bm-delete-btn';
+                    delBtn.innerHTML = '✕';
+                    delBtn.title = '删除书签';
+                    delBtn.addEventListener('click', () => {
+                        bookmarks.splice(index, 1);
+                        saveBookmarks();
+                        renderBookmarks();
+                        renderBookmarkEditList();
+                        showStatus(`已删除「${bm.name}」`);
+                    });
+                    div.appendChild(nameSpan);
+                    div.appendChild(delBtn);
+                    bookmarkEditList.appendChild(div);
+                });
+            }
+            renderBookmarks();
+            renderBookmarkEditList();
+
+            let bookmarksVisible = false;
+            function toggleBookmarks(force) {
+                bookmarksVisible = force !== undefined ? force : !bookmarksPanel.classList.contains('active');
+                bookmarksPanel.classList.toggle('active', bookmarksVisible);
+            }
+            clockWrapper.addEventListener('click', (e) => { e.stopPropagation(); toggleBookmarks(); });
+            document.addEventListener('click', (e) => {
+                if (!bookmarksPanel.contains(e.target) && !clockWrapper.contains(e.target)) toggleBookmarks(false);
+                if (!settingsPanel.contains(e.target) && !settingsBtn.contains(e.target)) settingsPanel.classList.remove('active');
+                if (!searchBox.contains(e.target)) {
+                    engineDropdown.classList.remove('active');
+                    engineBtn.classList.remove('active');
+                    if (!searchBox.contains(document.activeElement)) {
+                        document.body.classList.remove('search-focused');
+                        searchBox.classList.remove('lifted');
+                        background.classList.remove('blurred');
+                        bgOverlay.classList.remove('dimmed');
+                    }
+                }
+            });
+
+            // 搜索引擎下拉
+            function renderEngineDropdown() {
+                engineDropdown.innerHTML = '';
+                engines.forEach((engine, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'engine-option' + (index === currentEngineIndex ? ' selected' : '');
+                    btn.innerHTML = `<img src="${engine.icon}" alt="${engine.name}" onerror="this.src='https://www.google.com/favicon.ico'"><span class="engine-name">${engine.name}</span><span class="check-mark">✓</span>`;
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        currentEngineIndex = index;
+                        updateEngineIcon();
+                        renderEngineDropdown();
+                        engineDropdown.classList.remove('active');
+                        engineBtn.classList.remove('active');
+                        showStatus(`已切换至 ${engine.name}`);
+                        searchInput.focus();
+                    });
+                    engineDropdown.appendChild(btn);
+                });
+            }
+            function updateEngineIcon() {
+                const engine = engines[currentEngineIndex];
+                engineIcon.src = engine.icon;
+                engineIcon.alt = engine.name;
+            }
+            engineBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isActive = engineDropdown.classList.contains('active');
+                engineDropdown.classList.toggle('active', !isActive);
+                engineBtn.classList.toggle('active', !isActive);
+                if (!isActive) renderEngineDropdown();
+            });
+            renderEngineDropdown();
+            updateEngineIcon();
+
+            // 搜索：在当前页面跳转
+            function performSearch() {
+                const query = searchInput.value.trim();
+                if (!query) { showStatus('请输入搜索内容'); searchInput.focus(); return; }
+                window.location.href = engines[currentEngineIndex].url + encodeURIComponent(query);
+            }
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); performSearch(); }
+                if (e.key === 'Escape') {
+                    searchInput.blur();
+                    engineDropdown.classList.remove('active');
+                    engineBtn.classList.remove('active');
+                }
+            });
+
+            // 光晕跟随鼠标
+            searchBox.addEventListener('mousemove', (e) => {
+                const rect = searchBox.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(2);
+                const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(2);
+                searchBox.style.setProperty('--glow-x', x + '%');
+                searchBox.style.setProperty('--glow-y', y + '%');
+            });
+            searchBox.addEventListener('mouseleave', () => {
+                searchBox.style.setProperty('--glow-x', '50%');
+                searchBox.style.setProperty('--glow-y', '50%');
+            });
+
+            // 背景模糊与聚焦样式
+            searchBox.addEventListener('focusin', () => {
+                background.classList.add('blurred');
+                bgOverlay.classList.add('dimmed');
+                searchBox.classList.add('lifted');
+                document.body.classList.add('search-focused');
+            });
+            searchBox.addEventListener('focusout', (e) => {
+                if (!searchBox.contains(e.relatedTarget)) {
+                    background.classList.remove('blurred');
+                    bgOverlay.classList.remove('dimmed');
+                    if (!spaceActivated) searchBox.classList.remove('lifted');
+                    document.body.classList.remove('search-focused');
+                }
+            });
+
+            // 空格键逻辑：拉起搜索框，再次点击且输入框为空时取消
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && !e.repeat) {
+                    if (spaceActivated && document.activeElement === searchInput && searchInput.value.trim() === '') {
+                        e.preventDefault();
+                        searchInput.blur();
+                        searchBox.classList.remove('lifted');
+                        document.body.classList.remove('search-focused');
+                        background.classList.remove('blurred');
+                        bgOverlay.classList.remove('dimmed');
+                        spaceActivated = false;
+                    } else if (!spaceActivated && document.activeElement !== searchInput) {
+                        e.preventDefault();
+                        searchInput.focus();
+                        searchBox.classList.add('lifted');
+                        document.body.classList.add('search-focused');
+                        spaceActivated = true;
+                    }
+                }
+            });
+
+            searchInput.addEventListener('mousedown', () => { spaceActivated = false; });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === '/' && document.activeElement !== searchInput) {
+                    e.preventDefault();
+                    searchInput.focus();
+                    searchInput.select();
+                    spaceActivated = false;
+                }
+            });
+
+            // 设置按钮
+            settingsBtn.addEventListener('mousedown', (e) => e.preventDefault());
+            settingsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                settingsPanel.classList.toggle('active');
+                document.body.classList.add('search-focused');
+            });
+
+            // ---------- 设置持久化 ----------
+            function saveSetting(key, value) {
+                try { localStorage.setItem(key, JSON.stringify(value)); } catch(e) {}
+            }
+            function loadSetting(key, defaultValue) {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val !== null ? JSON.parse(val) : defaultValue;
+                } catch(e) { return defaultValue; }
+            }
+
+            showSeconds = loadSetting('showSeconds', true);
+            showSecondsToggle.checked = showSeconds;
+            showSecondsToggle.addEventListener('change', () => {
+                showSeconds = showSecondsToggle.checked;
+                saveSetting('showSeconds', showSeconds);
+                updateClock();
+            });
+
+            const savedVignette = loadSetting('vignetteStrength', 25);
+            vignetteRange.value = savedVignette;
+            vignetteValue.textContent = savedVignette + '%';
+            document.documentElement.style.setProperty('--vignette-opacity', savedVignette / 100);
+            vignetteRange.addEventListener('input', () => {
+                const val = vignetteRange.value;
+                vignetteValue.textContent = val + '%';
+                document.documentElement.style.setProperty('--vignette-opacity', val / 100);
+                saveSetting('vignetteStrength', val);
+            });
+
+            const savedWidth = loadSetting('searchWidth', 620);
+            const savedHeight = loadSetting('searchHeight', 58);
+            searchWidthRange.value = savedWidth;
+            searchWidthValue.textContent = savedWidth + 'px';
+            document.documentElement.style.setProperty('--search-width', savedWidth + 'px');
+            document.documentElement.style.setProperty('--search-height', savedHeight + 'px');
+            searchWidthRange.addEventListener('input', () => {
+                const w = searchWidthRange.value;
+                searchWidthValue.textContent = w + 'px';
+                document.documentElement.style.setProperty('--search-width', w + 'px');
+                const h = Math.max(48, Math.min(70, Math.round(58 + (w - 620) * 0.03)));
+                document.documentElement.style.setProperty('--search-height', h + 'px');
+                saveSetting('searchWidth', w);
+                saveSetting('searchHeight', h);
+            });
+
+            const savedRadius = loadSetting('searchRadius', 22);
+            searchRadiusRange.value = savedRadius;
+            searchRadiusValue.textContent = savedRadius + 'px';
+            document.documentElement.style.setProperty('--search-radius', savedRadius + 'px');
+            searchRadiusRange.addEventListener('input', () => {
+                const r = searchRadiusRange.value;
+                searchRadiusValue.textContent = r + 'px';
+                document.documentElement.style.setProperty('--search-radius', r + 'px');
+                saveSetting('searchRadius', r);
+            });
+
+            const savedBreathe = loadSetting('breatheStrength', 50);
+            breatheRange.value = savedBreathe;
+            breatheValue.textContent = savedBreathe + '%';
+            function applyBreathe(val) {
+                if (val == 0) {
+                    document.documentElement.style.setProperty('--breathe-duration', '0s');
+                    document.documentElement.style.setProperty('--breathe-amplitude', '0px');
+                } else {
+                    const duration = Math.max(2, 8 - (val / 100) * 6);
+                    const amplitude = 2 + (val / 100) * 8;
+                    document.documentElement.style.setProperty('--breathe-duration', duration + 's');
+                    document.documentElement.style.setProperty('--breathe-amplitude', amplitude + 'px');
+                }
+            }
+            applyBreathe(savedBreathe);
+            breatheRange.addEventListener('input', () => {
+                const val = breatheRange.value;
+                breatheValue.textContent = val + '%';
+                applyBreathe(val);
+                saveSetting('breatheStrength', val);
+            });
+
+            const bgKey = 'customBackground';
+            const defaultBgUrl = 'https://picsum.photos/1920/1080?random=default';
+            function applyBackground(url) {
+                if (!url) return;
+                const img = new Image();
+                img.onload = () => background.style.backgroundImage = `url("${url}")`;
+                img.onerror = () => { if (url !== defaultBgUrl) background.style.backgroundImage = `url("${defaultBgUrl}")`; };
+                img.src = url;
+            }
+            function loadBackground() {
+                try {
+                    const saved = localStorage.getItem(bgKey);
+                    if (saved) { applyBackground(saved); return; }
+                } catch(e) {}
+                applyBackground(defaultBgUrl);
+            }
+            function saveBackground(url) {
+                try { if (!(url.startsWith('data:') && url.length > 4*1024*1024)) localStorage.setItem(bgKey, url); } catch(e) {}
+            }
+            $('uploadBgBtn').addEventListener('click', () => fileInput.click());
+            $('randomBgBtn').addEventListener('click', () => {
+                const url = `https://picsum.photos/1920/1080?random=${Date.now()}`;
+                applyBackground(url); saveBackground(url); showStatus('🎲 随机背景已应用');
+            });
+            $('resetBgBtn').addEventListener('click', () => {
+                localStorage.removeItem(bgKey); applyBackground(defaultBgUrl); showStatus('🔄 已恢复默认背景');
+            });
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => { applyBackground(e.target.result); saveBackground(e.target.result); showStatus('📁 自定义背景已应用'); };
+                    reader.readAsDataURL(fileInput.files[0]);
+                    fileInput.value = '';
+                }
+            });
+
+            addBmBtn.addEventListener('click', () => {
+                const name = bmNameInput.value.trim();
+                const url = bmUrlInput.value.trim();
+                if (!name || !url) { showStatus('请填写名称和网址'); return; }
+                let finalUrl = url;
+                if (!/^https?:\/\//i.test(finalUrl)) finalUrl = 'https://' + finalUrl;
+                bookmarks.push({ name, url: finalUrl });
+                saveBookmarks();
+                renderBookmarks();
+                renderBookmarkEditList();
+                bmNameInput.value = ''; bmUrlInput.value = '';
+                showStatus(`✅ 已添加「${name}」`);
+            });
+
+            loadBackground();
+            console.log('✅ 起始页已加载');
+        })();
+    </script>
+</body>
+</html>
