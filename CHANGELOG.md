@@ -2,6 +2,17 @@
 
 每个正式版本保留独立报告和 HTML，更新不会覆盖旧版记录。Each release keeps its own notes and standalone HTML.
 
+## v1.5 — 2026-12-31
+
+- 新增液滴搜索框、极致液滴、五种独立记忆的材质和自定义动效预设。经典与玻璃预设继续可用。
+- 支持临时引擎指令、全角感叹号与网址识别。优化滚轮切换，修复菜单拖动光斑和环绕光截断。
+- 新增预览锁定、按住对比、撤销、重做、未保存标记与退出提醒。保存失败时尝试回滚。
+- 复用壁纸纹理，减少画布重建，独立合成暗角。按需加载液滴渲染器，改进后台暂停与恢复。
+- 备份格式升级到 `1.5`，可导入 `1.1` 至 `1.5`。默认首页采用液滴搜索和 17 个书签。
+- Added droplet search, independent material settings, custom motion presets and one-query shortcuts. Preview, compare and undo edits before saving. Improved rendering and background transitions. Supports backup formats 1.1–1.5.
+
+[中英图文报告 / Illustrated notes](docs/releases/v1.5.md) · [HTML](DS_StartPage_X_v1.5.html) · [帮助 / Guide](docs/HELP.zh-CN.md)
+
 ## v1.4 — 2026-12-25
 
 - 七页多语言新手引导，支持连续滚动、拖动、键盘、跳过和重播。
@@ -11,7 +22,7 @@
 - 分开记录应用和配置格式版本，继续读取 1.1–1.3 格式的备份。
 - Added a seven-card tour, cached icons with optional export, local wallpaper fallback and a blue orb favicon. Updated settings controls, draft saving, keyboard focus and compact layouts. Improved motion and idle rendering. Kept backup format 1.3.
 
-[中英图文报告 / Illustrated notes](docs/releases/v1.4.md) · [HTML](DS_StartPage_X_v1.4.html) · [帮助 / Guide](docs/HELP.zh-CN.md)
+[中英图文报告 / Illustrated notes](docs/releases/v1.4.md) · [HTML](DS_StartPage_X_v1.4.html) · [帮助 / Guide](docs/HELP.v1.4.zh-CN.md)
 
 ## v1.3 — 2026-11-30
 
